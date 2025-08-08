@@ -4,33 +4,34 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Business.Interfaces;
-using ToDoDatabase.Business.Models;
+using ToDoDatabase.Business.BdModelsEntity;
+using ToDoDatabase.Business.ControllersModels;
 
 namespace ToDoDatabase.Business.Services
 {
     public class ToDoTaskService : IToDoTaskService
     {
-        public void ChangeToDoTaskStatus(Guid id)
+        public Task ChangeToDoTaskStatusAsync(Guid id)
         {
             throw new NotImplementedException();
         }
 
-        public void Create(ToDoTask toDoTask)
+        public Task<ToDoTask?> CreateToDoTaskAsync(ToDoTaskDto toDoTask)
         {
             throw new NotImplementedException();
         }
 
-        public void Delete(Guid id)
+        public Task DeleteToDoTaskAsync(Guid id)
         {
             throw new NotImplementedException();
         }
 
-        public IEnumerable<ToDoTask> GetAllToDoTasks()
+        public Task<IEnumerable<ToDoTask>> GetAllToDoTasksAsync()
         {
             throw new NotImplementedException();
         }
 
-        public ToDoTask? GetToDoTask(Guid id)
+        public Task<ToDoTask?> GetToDoTaskByIdAsync(Guid id)
         {
             throw new NotImplementedException();
         }

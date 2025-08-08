@@ -4,14 +4,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ToDoDatabase.Business.Models
+namespace ToDoDatabase.Business.BdModelsEntity
 {
     public class ToDoTask
     {
         public Guid Id { get; set; } = Guid.NewGuid();
-        public string Name { get; set; }
+        public string Title { get; set; }
         public string Description { get; set; }
-        public DateTime CreateTime { get; set; }
-        public bool IsCompleted { get; set; }
+        public bool IsCompleted { get; set; } = false;
+        public DateTime CreateAt { get; set; } = DateTime.UtcNow;
     }
 }

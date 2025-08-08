@@ -3,16 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using ToDoDatabase.Business.Models;
+using ToDoDatabase.Business.BdModelsEntity;
+using ToDoDatabase.Business.ControllersModels;
 
 namespace ToDoDatabase.Business.Interfaces
 {
     public interface IToDoTaskService
     {
-        IEnumerable<ToDoTask> GetAllToDoTasks();
-        ToDoTask? GetToDoTask(Guid id);
-        void Create (ToDoTask toDoTask);
-        void Delete (Guid id);
-        void ChangeToDoTaskStatus (Guid id);
+        Task<IEnumerable<ToDoTask>> GetAllToDoTasksAsync();
+        Task<ToDoTask?> GetToDoTaskByIdAsync(Guid id);
+        Task<ToDoTask?> CreateToDoTaskAsync (ToDoTaskDto toDoTask);
+        Task DeleteToDoTaskAsync (Guid id);
+        Task ChangeToDoTaskStatusAsync (Guid id);
     }
 }
