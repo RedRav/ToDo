@@ -4,11 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ToDoDatabase.Business.ControllersModels
+namespace ToDoDatabase.Business.Models
 {
-    public class ToDoTaskDto
+    public class ToDoTaskCreateDto
     {
         public string Title { get; set; }
-        public string Description { get; set; }
+        public string? Description { get; set; }
     }
 }

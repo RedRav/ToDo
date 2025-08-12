@@ -6,4 +6,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ToDoDatabase.Business\ToDoDatabase.Business.csproj" />
+    <ProjectReference Include="..\ToDoDatabase.Data\ToDoDatabase.Data.csproj" />
+  </ItemGroup>
+
 </Project>

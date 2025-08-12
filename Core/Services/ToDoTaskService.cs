@@ -51,7 +51,8 @@ namespace ToDoDatabase.Business.Services
 
         public async Task<IEnumerable<ToDoTask>> GetAllToDoTasksAsync()
         {
-            return await _repository.GetAll().ToListAsync();
+            //return await _repository.GetAll().ToListAsync();
+            return _repository.GetAll().ToList();
         }
 
         public async Task<ToDoTask?> GetToDoTaskByIdAsync(Guid id)

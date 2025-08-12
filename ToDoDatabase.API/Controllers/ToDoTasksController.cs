@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using ToDoDatabase.Business.ControllersModels;
+using ToDoDatabase.API.Models;
 using ToDoDatabase.Business.Interfaces;
+using ToDoDatabase.Business.Models;
 
 namespace ToDoDatabase.API.Controllers
 {
@@ -19,24 +20,50 @@ namespace ToDoDatabase.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var result = await _toDoTaskService.GetAllToDoTasksAsync();
-
+            var tasks = await _toDoTaskService.GetAllToDoTasksAsync();
+            var result = tasks.Select(x => new ToDoTaskResponse()
+            {
+                Id = x.Id,
+                Title = x.Title,
+                Description = x.Description,
+                IsCompleted = x.IsCompleted,
+                CreateAt = x.CreateAt,
+            });
             return Ok(result);
         }
 
         [HttpGet("task/{id}")]
         public async Task<IActionResult> GetById([FromRoute]Guid id)
         {
-            var result = await _toDoTaskService.GetToDoTaskByIdAsync(id);
-
+            var task = await _toDoTaskService.GetToDoTaskByIdAsync(id);
+            var result = new ToDoTaskResponse()
+            {
+                Id = task.Id,
+                Title = task.Title,
+                Description = task.Description,
+                IsCompleted = task.IsCompleted,
+                CreateAt = task.CreateAt,
+            };
             return Ok(result);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(ToDoTaskDto toDoTaskDto)
+        public async Task<IActionResult> Create(ToDoTaskCreateRequest request)
         {
-            var result = await _toDoTaskService.CreateToDoTaskAsync(toDoTaskDto);
-
+            var taskCreateDto = new ToDoTaskCreateDto()
+            {
+                Title = request.Title,
+                Description = request.Description,
+            };
+            var created = await _toDoTaskService.CreateToDoTaskAsync(taskCreateDto);
+            var result = new ToDoTaskResponse()
+            {
+                Id = created.Id,
+                Title = created.Title,
+                Description = created.Description,
+                IsCompleted = created.IsCompleted,
+                CreateAt = created.CreateAt,
+            };
             return Ok(result);
         }
 
@@ -48,11 +75,17 @@ namespace ToDoDatabase.API.Controllers
             return Ok();
         }
 
-        [HttpPatch("change_status/{id}")]
-        public async Task<IActionResult> ChangeStatus([FromRoute] Guid id)
+        [HttpPatch("change_status_to_completed/{id}")]
+        public async Task<IActionResult> ChangeStatusToCompleted([FromRoute] Guid id)
         {
-            await _toDoTaskService.ChangeToDoTaskStatusAsync(id);
+            await _toDoTaskService.MarkToDoTaskAsCompletedAsync(id);
+            return Ok();
+        }
 
+        [HttpPatch("change_status_to_incompleted/{id}")]
+        public async Task<IActionResult> ChangeStatusToIncompleted([FromRoute] Guid id)
+        {   
+            await _toDoTaskService.MarkToDoTaskAsIncompleteAsync(id);
             return Ok();
         }
     }
