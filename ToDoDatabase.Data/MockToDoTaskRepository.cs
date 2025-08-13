@@ -11,16 +11,19 @@ namespace ToDoDatabase.Data
     {
         private readonly List<ToDoTask> _userTasks;
 
+        public MockToDoTaskRepository(List<ToDoTask> initialData)
+        {
+            _userTasks = initialData ?? new List<ToDoTask>();
+        }
         public MockToDoTaskRepository()
         {
-            _userTasks = new List<ToDoTask>
-            {
-                new ToDoTask { Title = "Написать API", Description = "Создать ToDo API" },
-            };
+            _userTasks = new List<ToDoTask>();
         }
 
         public Task<ToDoTask?> Create(ToDoTask entity)
         {
+            if (entity == null) return null;
+
             _userTasks.Add(entity);
             return Task.FromResult<ToDoTask?>(entity);
         }
@@ -36,7 +39,7 @@ namespace ToDoDatabase.Data
             return Task.FromResult(_userTasks.AsEnumerable());
         }
 
-        public Task<ToDoTask?> GetByIdAsync(Guid id)
+        public Task<ToDoTask?> GetById(Guid id)
         {
             var userTask = _userTasks.FirstOrDefault(t => t.Id == id);
             return Task.FromResult(userTask);
