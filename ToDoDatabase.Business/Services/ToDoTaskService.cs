@@ -41,7 +41,7 @@ namespace ToDoDatabase.Business.Services
 
         public async Task DeleteToDoTaskAsync(Guid id)
         {
-            var toDoTask = await _repository.GetByIdAsync(id);
+            var toDoTask = await _repository.GetById(id);
             if (toDoTask != null)
             {
                 await _repository.Delete(toDoTask);
@@ -64,7 +64,7 @@ namespace ToDoDatabase.Business.Services
 
         public async Task<ToDoTaskDto?> GetToDoTaskByIdAsync(Guid id)
         {
-            var toDoTask = await _repository.GetByIdAsync(id);
+            var toDoTask = await _repository.GetById(id);
             if (toDoTask != null)
             {
                 return new ToDoTaskDto()
