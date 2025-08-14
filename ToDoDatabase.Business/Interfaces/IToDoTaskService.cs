@@ -12,7 +12,7 @@ namespace ToDoDatabase.Business.Interfaces
         Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync();
         Task<ToDoTaskDto?> GetToDoTaskByIdAsync(Guid id);
         Task<ToDoTaskDto?> CreateToDoTaskAsync (ToDoTaskCreateDto toDoTask);
-        Task<ToDoTaskDto?> Update(Guid id, ToDoTaskCreateDto toDoTask);
+        Task<ToDoTaskDto?> UpdateAsync(Guid id, ToDoTaskCreateDto toDoTask);
         Task DeleteToDoTaskAsync (Guid id);
         Task MarkToDoTaskAsCompletedAsync(Guid id);
         Task MarkToDoTaskAsIncompleteAsync(Guid id);

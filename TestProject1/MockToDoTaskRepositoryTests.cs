@@ -17,7 +17,9 @@ namespace TestProject1
                 new ToDoTask { Id = Guid.NewGuid(), Title = "Task 2", Description = "Description 2", IsCompleted = true, CreateAt = DateTime.UtcNow.AddDays(-1)}
             };
 
-            _repository = new MockToDoTaskRepository(_testData);
+            _repository = new MockToDoTaskRepository();
+            _repository.Create(_testData[0]);
+            _repository.Create(_testData[1]);
         }
 
         [Fact]
@@ -149,6 +151,21 @@ namespace TestProject1
             //Assert
             var allTasks = await _repository.GetAll();
             Assert.DoesNotContain(taskToDelete, allTasks);
+        }
+
+        [Fact]
+        public async Task Delete_WithInvalidId_ShouldDoNothing()
+        {
+            //Arrange
+            var initialCount = (await _repository.GetAll()).Count();
+            var invalidTask = new ToDoTask() { Id = Guid.NewGuid() };
+
+            //Act
+            await _repository.Delete(invalidTask);
+
+            //Assert
+            var finalCount = (await _repository.GetAll()).Count();
+            Assert.Equal(initialCount, finalCount);
         }
     }
 }

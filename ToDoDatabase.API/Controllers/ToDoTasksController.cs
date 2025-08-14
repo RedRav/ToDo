@@ -83,7 +83,7 @@ namespace ToDoDatabase.API.Controllers
                 Title = request.Title,
                 Description = request.Description,
             };
-            var result = await _toDoTaskService.Update(id, updatedTask);
+            var result = await _toDoTaskService.UpdateAsync(id, updatedTask);
             return Ok(result);
         }
 

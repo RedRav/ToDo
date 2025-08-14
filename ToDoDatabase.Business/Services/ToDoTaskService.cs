@@ -90,7 +90,7 @@ namespace ToDoDatabase.Business.Services
             await _repository.UpdateCompletionStatus(id, false);
         }
 
-        public async Task<ToDoTaskDto?> Update(Guid id, ToDoTaskCreateDto dto)
+        public async Task<ToDoTaskDto?> UpdateAsync(Guid id, ToDoTaskCreateDto dto)
         {
             var updated = new ToDoTask()
             {

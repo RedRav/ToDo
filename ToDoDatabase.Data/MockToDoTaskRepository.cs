@@ -11,10 +11,6 @@ namespace ToDoDatabase.Data
     {
         private readonly List<ToDoTask> _userTasks;
 
-        public MockToDoTaskRepository(List<ToDoTask> initialData)
-        {
-            _userTasks = initialData ?? new List<ToDoTask>();
-        }
         public MockToDoTaskRepository()
         {
             _userTasks = new List<ToDoTask>();
