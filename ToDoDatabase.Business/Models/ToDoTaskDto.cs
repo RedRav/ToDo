@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace ToDoDatabase.Business.Models
 {
-    public class ToDoTask
+    public class ToDoTaskDto
     {
-        public Guid Id { get; set; } = Guid.NewGuid();
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public DateTime CreateTime { get; set; }
+        public Guid Id { get; set; }
+        public string Title { get; set; }
+        public string? Description { get; set; }
         public bool IsCompleted { get; set; }
+        public DateTime CreateAt { get; set; }
     }
 }

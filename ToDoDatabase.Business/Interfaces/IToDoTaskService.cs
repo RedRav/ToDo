@@ -9,10 +9,12 @@ namespace ToDoDatabase.Business.Interfaces
 {
     public interface IToDoTaskService
     {
-        IEnumerable<ToDoTask> GetAllToDoTasks();
-        ToDoTask? GetToDoTask(Guid id);
-        void Create (ToDoTask toDoTask);
-        void Delete (Guid id);
-        void ChangeToDoTaskStatus (Guid id);
+        Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync();
+        Task<ToDoTaskDto?> GetToDoTaskByIdAsync(Guid id);
+        Task<ToDoTaskDto?> CreateToDoTaskAsync (ToDoTaskCreateDto toDoTask);
+        Task<ToDoTaskDto?> Update(Guid id, ToDoTaskCreateDto toDoTask);
+        Task DeleteToDoTaskAsync (Guid id);
+        Task MarkToDoTaskAsCompletedAsync(Guid id);
+        Task MarkToDoTaskAsIncompleteAsync(Guid id);
     }
 }
