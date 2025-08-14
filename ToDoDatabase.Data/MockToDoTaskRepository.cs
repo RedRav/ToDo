@@ -30,24 +30,31 @@ namespace ToDoDatabase.Data
 
         public Task Delete(ToDoTask entity)
         {
-            _userTasks.RemoveAll(t => t.Id == entity.Id);
+            var task = GetById(entity.Id).Result;
+            if (task != null)
+            {
+                task.IsDeleted = true;
+            }
             return Task.CompletedTask;
         }
 
         public Task<IEnumerable<ToDoTask>> GetAll()
         {
-            return Task.FromResult(_userTasks.AsEnumerable());
+            var notDeletedTasks = _userTasks.Where(task => task.IsDeleted == false);
+            return Task.FromResult(notDeletedTasks.AsEnumerable());
         }
 
         public Task<ToDoTask?> GetById(Guid id)
         {
-            var userTask = _userTasks.FirstOrDefault(t => t.Id == id);
+            var notDeletedTasks = _userTasks.Where(task => task.IsDeleted == false);
+            var userTask = notDeletedTasks.FirstOrDefault(t => t.Id == id);
             return Task.FromResult(userTask);
         }
 
         public Task<ToDoTask?> Update(Guid id, ToDoTask entity)
         {
-            var userTask = _userTasks.FirstOrDefault(x => x.Id == id);
+            var notDeletedTasks = _userTasks.Where(task => task.IsDeleted == false);
+            var userTask = notDeletedTasks.FirstOrDefault(x => x.Id == id);
             if (userTask != null)
             {
                 userTask.Title = entity.Title;
@@ -58,7 +65,8 @@ namespace ToDoDatabase.Data
 
         public Task UpdateCompletionStatus(Guid id, bool isCompleted)
         {
-            var userTask = _userTasks.FirstOrDefault(x => x.Id == id);
+            var notDeletedTasks = _userTasks.Where(task => task.IsDeleted == false);
+            var userTask = notDeletedTasks.FirstOrDefault(x => x.Id == id);
             if (userTask != null)
             {
                 userTask.IsCompleted = isCompleted;

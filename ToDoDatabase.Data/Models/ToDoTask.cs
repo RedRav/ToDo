@@ -13,5 +13,6 @@ namespace ToDoDatabase.Data.Models
         public string? Description { get; set; }
         public bool IsCompleted { get; set; } = false;
         public DateTime CreateAt { get; set; } = DateTime.UtcNow;
+        public bool IsDeleted { get; set; } = false;
     }
 }

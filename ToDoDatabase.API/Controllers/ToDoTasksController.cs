@@ -32,7 +32,7 @@ namespace ToDoDatabase.API.Controllers
             return Ok(result);
         }
 
-        [HttpGet("task/{id}")]
+        [HttpGet("{id}")]
         public async Task<IActionResult> GetById([FromRoute]Guid id)
         {
             var task = await _toDoTaskService.GetToDoTaskByIdAsync(id);
@@ -67,7 +67,7 @@ namespace ToDoDatabase.API.Controllers
             return Ok(result);
         }
 
-        [HttpDelete("delete/{id}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete([FromRoute]Guid id)
         {
             await _toDoTaskService.DeleteToDoTaskAsync(id);
@@ -75,14 +75,26 @@ namespace ToDoDatabase.API.Controllers
             return Ok();
         }
 
-        [HttpPatch("change_status_to_completed/{id}")]
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> Update([FromRoute] Guid id, ToDoTaskCreateRequest request)
+        {
+            var updatedTask = new ToDoTaskCreateDto()
+            {
+                Title = request.Title,
+                Description = request.Description,
+            };
+            var result = await _toDoTaskService.Update(id, updatedTask);
+            return Ok(result);
+        }
+
+        [HttpPatch("{id}/complete")]
         public async Task<IActionResult> ChangeStatusToCompleted([FromRoute] Guid id)
         {
             await _toDoTaskService.MarkToDoTaskAsCompletedAsync(id);
             return Ok();
         }
 
-        [HttpPatch("change_status_to_incompleted/{id}")]
+        [HttpPatch("{id}/incomplete")]
         public async Task<IActionResult> ChangeStatusToIncompleted([FromRoute] Guid id)
         {   
             await _toDoTaskService.MarkToDoTaskAsIncompleteAsync(id);
