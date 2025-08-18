@@ -1,19 +1,33 @@
+using FluentMigrator.Runner;
 using ToDoDatabase.Business.Interfaces;
 using ToDoDatabase.Business.Services;
 using ToDoDatabase.Data;
+using ToDoDatabase.Data.Migrations;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddSingleton<IToDoTaskRepository, MockToDoTaskRepository>();
-
-//builder.Services.AddScoped<IToDoTaskRepository, ToDoTaskRepository>();
-builder.Services.AddScoped<IToDoTaskService, ToDoTaskService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
+
+var connectionString = builder.Configuration.GetConnectionString("PostgreSQL");
+
+builder.Services.AddScoped<IToDoTaskRepository, PgToDoTaskRepository>();
+builder.Services.AddScoped<IToDoTaskService, ToDoTaskService>();
+
+builder.Services.AddFluentMigratorCore()
+    .ConfigureRunner(rb => rb
+        .AddPostgres()
+        .WithGlobalConnectionString(connectionString)
+        .ScanIn(typeof(InitialMigration).Assembly).For.Migrations()
+    )
+    .AddLogging(lb => lb.AddFluentMigratorConsole());
+
 var app = builder.Build();
+
+Database.EnsureDatabase(connectionString, "todo_db");
+app.Migrate();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

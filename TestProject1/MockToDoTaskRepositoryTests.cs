@@ -13,8 +13,8 @@ namespace TestProject1
         {
             _testData = new List<ToDoTask>()
             {
-                new ToDoTask { Id = Guid.NewGuid(), Title = "Task 1", Description = "Description 1", IsCompleted = false, CreateAt = DateTime.UtcNow},
-                new ToDoTask { Id = Guid.NewGuid(), Title = "Task 2", Description = "Description 2", IsCompleted = true, CreateAt = DateTime.UtcNow.AddDays(-1)}
+                new ToDoTask { Id = Guid.NewGuid(), Title = "Task 1", Description = "Description 1", IsCompleted = false, CreatedAt = DateTime.UtcNow},
+                new ToDoTask { Id = Guid.NewGuid(), Title = "Task 2", Description = "Description 2", IsCompleted = true, CreatedAt = DateTime.UtcNow.AddDays(-1)}
             };
 
             _repository = new MockToDoTaskRepository();
@@ -79,7 +79,7 @@ namespace TestProject1
             Assert.Equal(newTask.Title, result.Title);
             Assert.Equal(newTask.Description, result.Description);
             Assert.False(result.IsCompleted);
-            Assert.True((DateTime.UtcNow - result.CreateAt).TotalSeconds < 1);
+            Assert.True((DateTime.UtcNow - result.CreatedAt).TotalSeconds < 1);
 
             var allTasks = await _repository.GetAll();
             Assert.Contains(result, allTasks);
@@ -96,7 +96,7 @@ namespace TestProject1
                 Title = "Updated Title",
                 Description = "Updated Description",
                 IsCompleted = originalTask.IsCompleted,
-                CreateAt = originalTask.CreateAt,
+                CreatedAt = originalTask.CreatedAt,
             };
 
             //Act
