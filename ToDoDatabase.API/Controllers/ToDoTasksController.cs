@@ -27,7 +27,7 @@ namespace ToDoDatabase.API.Controllers
                 Title = x.Title,
                 Description = x.Description,
                 IsCompleted = x.IsCompleted,
-                CreateAt = x.CreateAt,
+                CreatedAt = x.CreateAt,
             });
             return Ok(result);
         }
@@ -42,7 +42,7 @@ namespace ToDoDatabase.API.Controllers
                 Title = task.Title,
                 Description = task.Description,
                 IsCompleted = task.IsCompleted,
-                CreateAt = task.CreateAt,
+                CreatedAt = task.CreateAt,
             };
             return Ok(result);
         }
@@ -62,7 +62,7 @@ namespace ToDoDatabase.API.Controllers
                 Title = created.Title,
                 Description = created.Description,
                 IsCompleted = created.IsCompleted,
-                CreateAt = created.CreateAt,
+                CreatedAt = created.CreateAt,
             };
             return Ok(result);
         }

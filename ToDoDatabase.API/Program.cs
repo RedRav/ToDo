@@ -11,6 +11,8 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 
+Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
+
 var connectionString = builder.Configuration.GetConnectionString("PostgreSQL");
 
 builder.Services.AddScoped<IToDoTaskRepository, PgToDoTaskRepository>();

@@ -7,7 +7,7 @@ using ToDoDatabase.Data.Models;
 
 namespace ToDoDatabase.Data
 {
-    public class MockToDoTaskRepository : IToDoTaskRepository
+    public class MockToDoTaskRepository //: IToDoTaskRepository
     {
         private readonly List<ToDoTask> _userTasks;
 

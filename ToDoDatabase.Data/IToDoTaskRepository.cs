@@ -13,7 +13,7 @@ namespace ToDoDatabase.Data
         Task<ToDoTask?> GetById(Guid id);
         Task<ToDoTask?> Create(ToDoTask entity);
         Task<ToDoTask?> Update(Guid id, ToDoTask entity);
-        Task UpdateCompletionStatus(Guid id, bool IsCompleted);
-        Task Delete(ToDoTask entity);
+        Task<bool> UpdateCompletionStatus(Guid id, bool isCompleted);
+        Task<bool> Delete(ToDoTask entity);
     }
 }
