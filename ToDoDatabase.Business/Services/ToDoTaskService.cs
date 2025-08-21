@@ -35,7 +35,8 @@ namespace ToDoDatabase.Business.Services
                 Title = created.Title,
                 Description = created.Description,
                 IsCompleted = created.IsCompleted,
-                CreateAt = created.CreatedAt,
+                CreatedAt = created.CreatedAt,
+                UpdatedAt = created.UpdatedAt,
             };
         }
 
@@ -58,7 +59,8 @@ namespace ToDoDatabase.Business.Services
                 Title = dto.Title,
                 Description = dto.Description,
                 IsCompleted = dto.IsCompleted,
-                CreateAt = dto.CreatedAt,
+                CreatedAt = dto.CreatedAt,
+                UpdatedAt = dto.UpdatedAt,
             });
         }
 
@@ -73,7 +75,8 @@ namespace ToDoDatabase.Business.Services
                     Title = toDoTask.Title,
                     Description = toDoTask.Description,
                     IsCompleted = toDoTask.IsCompleted,
-                    CreateAt = toDoTask.CreatedAt,
+                    CreatedAt = toDoTask.CreatedAt,
+                    UpdatedAt = toDoTask.UpdatedAt,
                 };
             }
             return null;
@@ -106,7 +109,8 @@ namespace ToDoDatabase.Business.Services
                     Title = updatedTask.Title,
                     Description = updatedTask.Description,
                     IsCompleted = updatedTask.IsCompleted,
-                    CreateAt = updatedTask.CreatedAt,
+                    CreatedAt = updatedTask.CreatedAt,
+                    UpdatedAt = updatedTask.UpdatedAt,
                 };
             }
             return null;

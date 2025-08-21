@@ -13,9 +13,10 @@ builder.Services.AddControllers();
 
 Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
 
-var connectionString = builder.Configuration.GetConnectionString("PostgreSQL");
+var connectionString = builder.Configuration.GetConnectionString("PostgreSQL")
+    ?? throw new ArgumentNullException("PostgreSQL connection string is not configured");
+builder.Services.AddScoped<IToDoTaskRepository>(_ => new PgToDoTaskRepository(connectionString));
 
-builder.Services.AddScoped<IToDoTaskRepository, PgToDoTaskRepository>();
 builder.Services.AddScoped<IToDoTaskService, ToDoTaskService>();
 
 builder.Services.AddFluentMigratorCore()

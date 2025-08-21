@@ -15,17 +15,17 @@ namespace ToDoDatabase.Data
     {
         private readonly string _connectionString;
 
-        public PgToDoTaskRepository(Microsoft.Extensions.Configuration.IConfiguration configuration)
+        public PgToDoTaskRepository(string connectionString)
         {
-            _connectionString = configuration.GetConnectionString("PostgreSQL")
-                ?? throw new ArgumentNullException("PostgreSQL connection string is not configured"); ;
+            _connectionString = connectionString 
+                ?? throw new ArgumentNullException(nameof(connectionString)); ;
         }
 
         public async Task<ToDoTask?> Create(ToDoTask entity)
         {
             using var connection = new NpgsqlConnection(_connectionString);
-            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, is_deleted)
-                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @IsDeleted)
+            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted)
+                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted)
                                 RETURNING *";
 
             return await connection.QuerySingleAsync<ToDoTask>(sql, entity);
@@ -44,32 +44,43 @@ namespace ToDoDatabase.Data
 
         public async Task<IEnumerable<ToDoTask>> GetAll()
         {
+            const string sql = @"
+                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at
+                FROM tasks
+                WHERE is_deleted = false";
+
             using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QueryAsync<ToDoTask>("SELECT * FROM tasks WHERE is_deleted = false");
+            return await connection.QueryAsync<ToDoTask>(sql);
         }
 
         public async Task<ToDoTask?> GetById(Guid id)
         {
+            const string sql = @"
+                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at
+                FROM tasks
+                WHERE id = @Id 
+                AND is_deleted = false";
+
             using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QueryFirstOrDefaultAsync<ToDoTask>(
-                "SELECT * FROM tasks WHERE id = @Id AND is_deleted = false",
-                new { Id = id });
+            return await connection.QueryFirstOrDefaultAsync<ToDoTask>(sql, new { Id = id });
         }
 
         public async Task<ToDoTask?> Update(Guid id, ToDoTask entity)
         {
             const string sql = @"UPDATE tasks
                                 SET title = @Title,
-                                    description = @Description
+                                    description = @Description,
+                                    updated_at = @UpdatedAt
                                 WHERE id = @Id
                                 RETURNING *";
 
             using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QueryFirstOrDefaultAsync<ToDoTask>(sql, new 
-            { 
+            return await connection.QueryFirstOrDefaultAsync<ToDoTask>(sql, new
+            {
                 Id = id,
                 Title = entity.Title,
-                Description = entity.Description
+                Description = entity.Description,
+                UpdatedAt = entity.UpdatedAt,
             });
         }
 
@@ -80,7 +91,7 @@ namespace ToDoDatabase.Data
                                 WHERE id = @Id";
 
             using var connection = new NpgsqlConnection(_connectionString);
-            int affectedRows = await connection.ExecuteAsync(sql, new { Id = id, IsCompleted = isCompleted});
+            int affectedRows = await connection.ExecuteAsync(sql, new { Id = id, IsCompleted = isCompleted });
             return affectedRows > 0;
         }
     }
