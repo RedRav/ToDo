@@ -24,14 +24,15 @@ namespace ToDoDatabase.Data
             return Task.FromResult<ToDoTask?>(entity);
         }
 
-        public Task Delete(ToDoTask entity)
+        public async Task<bool> Delete(ToDoTask entity)
         {
-            var task = GetById(entity.Id).Result;
+            var task = await GetById(entity.Id);
             if (task != null)
             {
                 task.IsDeleted = true;
+                return true;
             }
-            return Task.CompletedTask;
+            return false;
         }
 
         public Task<IEnumerable<ToDoTask>> GetAll()
@@ -59,15 +60,16 @@ namespace ToDoDatabase.Data
             return Task.FromResult(userTask);
         }
 
-        public Task UpdateCompletionStatus(Guid id, bool isCompleted)
+        public Task<bool> UpdateCompletionStatus(Guid id, bool isCompleted)
         {
             var notDeletedTasks = _userTasks.Where(task => task.IsDeleted == false);
             var userTask = notDeletedTasks.FirstOrDefault(x => x.Id == id);
             if (userTask != null)
             {
                 userTask.IsCompleted = isCompleted;
+                return Task.FromResult(true);
             }
-            return Task.CompletedTask;
+            return Task.FromResult(false);
         }
     }
 }
