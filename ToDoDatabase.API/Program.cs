@@ -2,6 +2,7 @@ using FluentMigrator.Runner;
 using ToDoDatabase.Business.Interfaces;
 using ToDoDatabase.Business.Services;
 using ToDoDatabase.Data;
+using ToDoDatabase.Data.Interfaces;
 using ToDoDatabase.Data.Migrations;
 
 var builder = WebApplication.CreateBuilder(args);

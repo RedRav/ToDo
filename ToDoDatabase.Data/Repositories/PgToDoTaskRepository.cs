@@ -8,8 +8,9 @@ using Microsoft.Extensions.Configuration;
 using Npgsql;
 using Dapper;
 using System.Linq.Expressions;
+using ToDoDatabase.Data.Interfaces;
 
-namespace ToDoDatabase.Data
+namespace ToDoDatabase.Data.Repositories
 {
     public class PgToDoTaskRepository : IToDoTaskRepository
     {
@@ -24,8 +25,8 @@ namespace ToDoDatabase.Data
         public async Task<ToDoTask?> Create(ToDoTask entity)
         {
             using var connection = new NpgsqlConnection(_connectionString);
-            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted)
-                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted)
+            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, list_id)
+                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @ListId)
                                 RETURNING *";
 
             return await connection.QuerySingleAsync<ToDoTask>(sql, entity);
@@ -38,14 +39,14 @@ namespace ToDoDatabase.Data
                                 WHERE id = @Id";
 
             using var connection = new NpgsqlConnection(_connectionString);
-            int affectedRows = await connection.ExecuteAsync(sql, new { Id = entity.Id, IsDeleted = true });
+            int affectedRows = await connection.ExecuteAsync(sql, new { entity.Id, IsDeleted = true });
             return affectedRows > 0;
         }
 
         public async Task<IEnumerable<ToDoTask>> GetAll()
         {
             const string sql = @"
-                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at
+                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, list_id
                 FROM tasks
                 WHERE is_deleted = false";
 
@@ -56,7 +57,7 @@ namespace ToDoDatabase.Data
         public async Task<ToDoTask?> GetById(Guid id)
         {
             const string sql = @"
-                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at
+                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, list_id
                 FROM tasks
                 WHERE id = @Id 
                 AND is_deleted = false";
@@ -78,9 +79,9 @@ namespace ToDoDatabase.Data
             return await connection.QueryFirstOrDefaultAsync<ToDoTask>(sql, new
             {
                 Id = id,
-                Title = entity.Title,
-                Description = entity.Description,
-                UpdatedAt = entity.UpdatedAt,
+                entity.Title,
+                entity.Description,
+                entity.UpdatedAt,
             });
         }
 

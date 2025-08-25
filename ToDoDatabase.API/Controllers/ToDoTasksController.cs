@@ -33,6 +33,8 @@ namespace ToDoDatabase.API.Controllers
             return Ok(result);
         }
 
+        //Реализовать GetAllByListId(Guid id) который возвращает List задач запрашиваемого списка
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById([FromRoute]Guid id)
         {

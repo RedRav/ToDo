@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Data.Models;
 
-namespace ToDoDatabase.Data
+namespace ToDoDatabase.Data.Interfaces
 {
     public interface IToDoTaskRepository
     {
