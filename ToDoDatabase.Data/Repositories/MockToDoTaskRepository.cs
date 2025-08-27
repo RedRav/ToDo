@@ -42,6 +42,11 @@ namespace ToDoDatabase.Data.Repositories
             return Task.FromResult(notDeletedTasks.AsEnumerable());
         }
 
+        public Task<IEnumerable<ToDoTask>> GetAll(GetAll getAll)
+        {
+            throw new NotImplementedException();
+        }
+
         public Task<ToDoTask?> GetById(Guid id)
         {
             var notDeletedTasks = _userTasks.Where(task => task.IsDeleted == false);
@@ -71,6 +76,11 @@ namespace ToDoDatabase.Data.Repositories
                 return Task.FromResult(true);
             }
             return Task.FromResult(false);
+        }
+
+        public Task<bool> UpdateImportanceStatus(Guid id, bool isImportant)
+        {
+            throw new NotImplementedException();
         }
     }
 }

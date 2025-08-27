@@ -28,7 +28,7 @@ namespace ToDoDatabase.API.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(Guid id)
+        public async Task<IActionResult> GetById([FromRoute] Guid id)
         {
             var list = await _listService.GetListByIdAsync(id);
             return Ok(list.Adapt<ToDoListResponse>());
@@ -43,7 +43,7 @@ namespace ToDoDatabase.API.Controllers
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> Update(Guid id, ToDoListCreateRequest request)
+        public async Task<IActionResult> Update([FromRoute] Guid id, ToDoListCreateRequest request)
         {
             var updated = await _listService.UpdateListAsync(id, request.Adapt<ToDoListCreateDto>());
             if (updated == null)
@@ -52,7 +52,7 @@ namespace ToDoDatabase.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task<IActionResult> Delete([FromRoute] Guid id)
         {
             //Либо реализовать функционал удаления здесь, либо реализовать каскадное удаление в слое БД
             var success = await _listService.DeleteListAsync(id);

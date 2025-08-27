@@ -4,6 +4,7 @@ using ToDoDatabase.Business.Services;
 using ToDoDatabase.Data;
 using ToDoDatabase.Data.Interfaces;
 using ToDoDatabase.Data.Migrations;
+using ToDoDatabase.Data.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,8 +18,10 @@ Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
 var connectionString = builder.Configuration.GetConnectionString("PostgreSQL")
     ?? throw new ArgumentNullException("PostgreSQL connection string is not configured");
 builder.Services.AddScoped<IToDoTaskRepository>(_ => new PgToDoTaskRepository(connectionString));
+builder.Services.AddScoped<IToDoListRepository>(_ => new ToDoListRepository(connectionString));
 
 builder.Services.AddScoped<IToDoTaskService, ToDoTaskService>();
+builder.Services.AddScoped<IToDoListService, ToDoListService>();
 
 builder.Services.AddFluentMigratorCore()
     .ConfigureRunner(rb => rb

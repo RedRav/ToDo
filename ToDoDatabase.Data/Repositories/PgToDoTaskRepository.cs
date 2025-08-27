@@ -25,8 +25,8 @@ namespace ToDoDatabase.Data.Repositories
         public async Task<ToDoTask?> Create(ToDoTask entity)
         {
             using var connection = new NpgsqlConnection(_connectionString);
-            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, list_id)
-                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @ListId)
+            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, list_id)
+                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @IsImportant, @ListId)
                                 RETURNING *";
 
             return await connection.QuerySingleAsync<ToDoTask>(sql, entity);
@@ -43,21 +43,22 @@ namespace ToDoDatabase.Data.Repositories
             return affectedRows > 0;
         }
 
-        public async Task<IEnumerable<ToDoTask>> GetAll()
+        public async Task<IEnumerable<ToDoTask>> GetAll(GetAll getAll)
         {
             const string sql = @"
-                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, list_id
+                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, is_important, list_id
                 FROM tasks
-                WHERE is_deleted = false";
+                WHERE is_deleted = false
+                AND list_id = @ListId";
 
             using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QueryAsync<ToDoTask>(sql);
+            return await connection.QueryAsync<ToDoTask>(sql, new { getAll.ListId });
         }
-
+        
         public async Task<ToDoTask?> GetById(Guid id)
         {
             const string sql = @"
-                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, list_id
+                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, is_important, list_id
                 FROM tasks
                 WHERE id = @Id 
                 AND is_deleted = false";
@@ -93,6 +94,17 @@ namespace ToDoDatabase.Data.Repositories
 
             using var connection = new NpgsqlConnection(_connectionString);
             int affectedRows = await connection.ExecuteAsync(sql, new { Id = id, IsCompleted = isCompleted });
+            return affectedRows > 0;
+        }
+
+        public async Task<bool> UpdateImportanceStatus(Guid id, bool isImportant)
+        {
+            const string sql = @"UPDATE tasks
+                                SET is_important = @IsImportant
+                                WHERE id = @Id";
+
+            using var connection = new NpgsqlConnection(_connectionString);
+            int affectedRows = await connection.ExecuteAsync(sql, new { Id = id, IsImportant = isImportant });
             return affectedRows > 0;
         }
     }

@@ -1,6 +1,8 @@
 ﻿using FluentMigrator;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -17,7 +19,8 @@ namespace ToDoDatabase.Data.Migrations
                 .WithColumn("title").AsString(100).NotNullable();
 
             Alter.Table("tasks")
-                .AddColumn("list_id").AsGuid().NotNullable().ForeignKey("lists", "id");
+                .AddColumn("list_id").AsGuid().NotNullable().ForeignKey("lists", "id").OnDelete(Rule.Cascade)
+                .AddColumn("is_important").AsBoolean().NotNullable().WithDefaultValue(false);
         }
 
         public override void Down()

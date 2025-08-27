@@ -14,5 +14,7 @@ namespace ToDoDatabase.Business.Models
         public bool IsCompleted { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+        public bool IsImportant { get; set; }
+        public Guid ListId { get; set; }
     }
 }

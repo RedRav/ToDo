@@ -9,11 +9,12 @@ namespace ToDoDatabase.Data.Interfaces
 {
     public interface IToDoTaskRepository
     {
-        Task<IEnumerable<ToDoTask>> GetAll();
+        Task<IEnumerable<ToDoTask>> GetAll(GetAll getAll);
         Task<ToDoTask?> GetById(Guid id);
         Task<ToDoTask?> Create(ToDoTask entity);
         Task<ToDoTask?> Update(Guid id, ToDoTask entity);
         Task<bool> UpdateCompletionStatus(Guid id, bool isCompleted);
+        Task<bool> UpdateImportanceStatus(Guid id, bool isImportant);
         Task<bool> Delete(ToDoTask entity);
     }
 }
