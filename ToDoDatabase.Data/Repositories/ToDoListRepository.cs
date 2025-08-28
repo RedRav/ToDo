@@ -23,8 +23,8 @@ namespace ToDoDatabase.Data.Repositories
 
         public async Task<ToDoList?> Create(ToDoList entity)
         {
-            const string sql = @"INSERT INTO lists (id, title)
-                                VALUES (@Id, @Title)
+            const string sql = @"INSERT INTO lists (id, title, is_deleted)
+                                VALUES (@Id, @Title, @IsDeleted)
                                 RETURNING *";
 
             using var connection = new NpgsqlConnection(_connectionString);
@@ -33,18 +33,38 @@ namespace ToDoDatabase.Data.Repositories
 
         public async Task<bool> Delete(Guid id)
         {
-            const string sql = @"DELETE FROM lists
-                                WHERE id = @Id";
-
             using var connection = new NpgsqlConnection(_connectionString);
-            int affectedRows = await connection.ExecuteAsync(sql, new { id });
-            return affectedRows > 0;
+            await connection.OpenAsync();
+
+            using var transaction = await connection.BeginTransactionAsync();
+
+            try
+            {
+                const string deleteTasksSql = @"UPDATE tasks
+                                                SET is_deleted = true
+                                                WHERE list_id = @ListId";
+                await connection.ExecuteAsync(deleteTasksSql, new { ListId = id }, transaction);
+
+                const string deleteListsSql = @"UPDATE lists
+                                                SET is_deleted = true
+                                                WHERE id = @Id";
+                var affected = await connection.ExecuteAsync(deleteListsSql, new { Id = id }, transaction);
+
+                await transaction.CommitAsync();
+                return affected > 0;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<IEnumerable<ToDoList>> GetAll()
         {
-            const string sql = @"SELECT id, title
-                                FROM lists";
+            const string sql = @"SELECT id, title, is_deleted
+                                FROM lists
+                                WHERE is_deleted = false";
 
             using var connection = new NpgsqlConnection(_connectionString);
             return await connection.QueryAsync<ToDoList>(sql);
@@ -52,9 +72,10 @@ namespace ToDoDatabase.Data.Repositories
 
         public async Task<ToDoList?> GetById(Guid id)
         {
-            const string sql = @"SELECT id, title
+            const string sql = @"SELECT id, title, is_deleted
                                 FROM lists
-                                WHERE id = @Id";
+                                WHERE id = @Id
+                                AND is_deleted = false";
 
             using var connection = new NpgsqlConnection(_connectionString);
             return await connection.QuerySingleAsync<ToDoList>(sql, new { Id = id });

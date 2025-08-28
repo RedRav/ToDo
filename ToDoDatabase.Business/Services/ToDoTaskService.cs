@@ -77,23 +77,11 @@ namespace ToDoDatabase.Business.Services
 
         public async Task<ToDoTaskDto?> UpdateAsync(Guid id, ToDoTaskCreateDto dto)
         {
-            var updated = new ToDoTask()
-            {
-                Title = dto.Title,
-                Description = dto.Description,
-            };
+            var updated = dto.Adapt<ToDoTask>();
             var updatedTask = await _repository.Update(id, updated);
             if (updatedTask != null)
             {
-                return new ToDoTaskDto()
-                {
-                    Id = updatedTask.Id,
-                    Title = updatedTask.Title,
-                    Description = updatedTask.Description,
-                    IsCompleted = updatedTask.IsCompleted,
-                    CreatedAt = updatedTask.CreatedAt,
-                    UpdatedAt = updatedTask.UpdatedAt,
-                };
+                return updatedTask.Adapt<ToDoTaskDto>();
             }
             return null;
         }

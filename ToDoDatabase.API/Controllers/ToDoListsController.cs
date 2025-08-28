@@ -54,7 +54,6 @@ namespace ToDoDatabase.API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete([FromRoute] Guid id)
         {
-            //Либо реализовать функционал удаления здесь, либо реализовать каскадное удаление в слое БД
             var success = await _listService.DeleteListAsync(id);
             if (!success)
                 return NotFound();

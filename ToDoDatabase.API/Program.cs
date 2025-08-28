@@ -34,6 +34,7 @@ builder.Services.AddFluentMigratorCore()
 var app = builder.Build();
 
 Database.EnsureDatabase(connectionString, "todo_db");
+//app.RollbackAllMigrations();
 app.Migrate();
 
 // Configure the HTTP request pipeline.

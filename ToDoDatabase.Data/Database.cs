@@ -41,5 +41,25 @@ namespace ToDoDatabase.Data
             runner.MigrateUp();
             return app;
         }
+
+        public static IApplicationBuilder RollbackLastMigration(this IApplicationBuilder app)
+        {
+            using var scope = app.ApplicationServices.CreateScope();
+            var runner = scope.ServiceProvider.GetService<IMigrationRunner>();
+
+            runner.Rollback(1);
+
+            return app;
+        }
+
+        public static IApplicationBuilder RollbackAllMigrations(this IApplicationBuilder app)
+        {
+            using var scope = app.ApplicationServices.CreateScope();
+            var runner = scope.ServiceProvider.GetService<IMigrationRunner>();
+
+            runner.RollbackToVersion(0);
+
+            return app;
+        }
     }
 }

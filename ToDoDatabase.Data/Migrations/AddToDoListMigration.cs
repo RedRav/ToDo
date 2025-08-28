@@ -16,16 +16,18 @@ namespace ToDoDatabase.Data.Migrations
         {
             Create.Table("lists")
                 .WithColumn("id").AsGuid().PrimaryKey()
-                .WithColumn("title").AsString(100).NotNullable();
+                .WithColumn("title").AsString(100).NotNullable()
+                .WithColumn("is_deleted").AsBoolean().NotNullable().WithDefaultValue(false);
 
             Alter.Table("tasks")
-                .AddColumn("list_id").AsGuid().NotNullable().ForeignKey("lists", "id").OnDelete(Rule.Cascade)
+                .AddColumn("list_id").AsGuid().NotNullable().ForeignKey("lists", "id")
                 .AddColumn("is_important").AsBoolean().NotNullable().WithDefaultValue(false);
         }
 
         public override void Down()
         {
             Delete.Column("list_id").FromTable("tasks");
+            Delete.Column("is_important").FromTable("tasks");
             Delete.Table("lists");
         }
     }
