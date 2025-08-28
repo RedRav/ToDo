@@ -22,6 +22,7 @@ builder.Services.AddScoped<IToDoListRepository>(_ => new ToDoListRepository(conn
 
 builder.Services.AddScoped<IToDoTaskService, ToDoTaskService>();
 builder.Services.AddScoped<IToDoListService, ToDoListService>();
+builder.Services.AddScoped<ISpecialToDoListService, SpecialToDoListService>();
 
 builder.Services.AddFluentMigratorCore()
     .ConfigureRunner(rb => rb

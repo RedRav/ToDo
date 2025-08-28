@@ -16,5 +16,9 @@ namespace ToDoDatabase.Data.Interfaces
         Task<bool> UpdateCompletionStatus(Guid id, bool isCompleted);
         Task<bool> UpdateImportanceStatus(Guid id, bool isImportant);
         Task<bool> Delete(ToDoTask entity);
+        Task<IEnumerable<ToDoTask>> GetByPlannedDate(DateTime date);
+        Task<IEnumerable<ToDoTask>> GetImportant();
+        Task<IEnumerable<ToDoTask>> GetPlanned();
+        Task<IEnumerable<ToDoTask>> GetAllWithoutFilters();
     }
 }

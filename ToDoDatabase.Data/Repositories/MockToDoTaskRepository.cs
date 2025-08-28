@@ -47,11 +47,31 @@ namespace ToDoDatabase.Data.Repositories
             throw new NotImplementedException();
         }
 
+        public Task<IEnumerable<ToDoTask>> GetAllWithoutFilters()
+        {
+            throw new NotImplementedException();
+        }
+
         public Task<ToDoTask?> GetById(Guid id)
         {
             var notDeletedTasks = _userTasks.Where(task => task.IsDeleted == false);
             var userTask = notDeletedTasks.FirstOrDefault(t => t.Id == id);
             return Task.FromResult(userTask);
+        }
+
+        public Task<IEnumerable<ToDoTask>> GetByPlannedDate(DateTime date)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<IEnumerable<ToDoTask>> GetImportant()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<IEnumerable<ToDoTask>> GetPlanned()
+        {
+            throw new NotImplementedException();
         }
 
         public Task<ToDoTask?> Update(Guid id, ToDoTask entity)

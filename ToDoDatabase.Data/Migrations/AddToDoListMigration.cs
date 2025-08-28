@@ -20,14 +20,16 @@ namespace ToDoDatabase.Data.Migrations
                 .WithColumn("is_deleted").AsBoolean().NotNullable().WithDefaultValue(false);
 
             Alter.Table("tasks")
-                .AddColumn("list_id").AsGuid().NotNullable().ForeignKey("lists", "id")
-                .AddColumn("is_important").AsBoolean().NotNullable().WithDefaultValue(false);
+                .AddColumn("list_id").AsGuid().ForeignKey("lists", "id").Nullable()
+                .AddColumn("is_important").AsBoolean().NotNullable().WithDefaultValue(false)
+                .AddColumn("planned_date").AsDateTime().WithDefault(SystemMethods.CurrentUTCDateTime).Nullable();
         }
 
         public override void Down()
         {
             Delete.Column("list_id").FromTable("tasks");
             Delete.Column("is_important").FromTable("tasks");
+            Delete.Column("planned_date").FromTable("tasks");
             Delete.Table("lists");
         }
     }

@@ -86,6 +86,7 @@ namespace ToDoDatabase.Data.Repositories
             const string sql = @"UPDATE lists
                                 SET title = @Title
                                 WHERE id = @Id
+                                AND is_deletd = false
                                 RETURNING *";
 
             using var connection = new NpgsqlConnection(_connectionString);

@@ -13,10 +13,12 @@ namespace ToDoDatabase.API.Controllers
     public class ToDoTasksController : ControllerBase
     {
         private readonly IToDoTaskService _toDoTaskService;
+        private readonly ISpecialToDoListService _specialToDoListService;
 
-        public ToDoTasksController(IToDoTaskService toDoTaskService)
+        public ToDoTasksController(IToDoTaskService toDoTaskService, ISpecialToDoListService specialToDoListService)
         {
             _toDoTaskService = toDoTaskService;
+            _specialToDoListService = specialToDoListService;
         }
 
         [HttpGet]
@@ -28,19 +30,18 @@ namespace ToDoDatabase.API.Controllers
             return Ok(tasks.Adapt<IEnumerable<ToDoTaskResponse>>());
         }
 
-        //Реализовать GetAllByListId(Guid id) который возвращает List задач запрашиваемого списка
-        /*[HttpGet]
-        public async Task<IActionResult> GetAllByListId(Guid listId)
-        {
-            var tasks = await _toDoTaskService.GetAllToDoTasksAsync();
-        }
-        */
-
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById([FromRoute] Guid id)
         {
             var task = await _toDoTaskService.GetToDoTaskByIdAsync(id);
             return Ok(task.Adapt<ToDoTaskResponse>());
+        }
+
+        [HttpGet("special/{type}")]
+        public async Task<IActionResult> GetSpecialTasks(SpecialListType type)
+        {
+            var tasks = await _specialToDoListService.GetTasks(type);
+            return Ok(tasks.Adapt<IEnumerable<ToDoTaskResponse>>());
         }
 
         [HttpPost]
