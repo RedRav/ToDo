@@ -13,20 +13,18 @@ namespace ToDoDatabase.API.Controllers
     public class ToDoTasksController : ControllerBase
     {
         private readonly IToDoTaskService _toDoTaskService;
-        private readonly ISpecialToDoListService _specialToDoListService;
 
-        public ToDoTasksController(IToDoTaskService toDoTaskService, ISpecialToDoListService specialToDoListService)
+        public ToDoTasksController(IToDoTaskService toDoTaskService)
         {
             _toDoTaskService = toDoTaskService;
-            _specialToDoListService = specialToDoListService;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] GetAllRequest getAllRequest)
+        public async Task<IActionResult> GetAll([FromQuery] GetTasksRequest getAllRequest, int page = 1, int pageSize = 10)
         {
-            var dto = getAllRequest.Adapt<GetAllDto>();
+            var dto = getAllRequest.Adapt<GetTasksDto>();
 
-            var tasks = await _toDoTaskService.GetAllToDoTasksAsync(dto);
+            var tasks = await _toDoTaskService.GetAllToDoTasksAsync(dto, page, pageSize);
             return Ok(tasks.Adapt<IEnumerable<ToDoTaskResponse>>());
         }
 
@@ -35,13 +33,6 @@ namespace ToDoDatabase.API.Controllers
         {
             var task = await _toDoTaskService.GetToDoTaskByIdAsync(id);
             return Ok(task.Adapt<ToDoTaskResponse>());
-        }
-
-        [HttpGet("special/{type}")]
-        public async Task<IActionResult> GetSpecialTasks(SpecialListType type)
-        {
-            var tasks = await _specialToDoListService.GetTasks(type);
-            return Ok(tasks.Adapt<IEnumerable<ToDoTaskResponse>>());
         }
 
         [HttpPost]
@@ -61,7 +52,7 @@ namespace ToDoDatabase.API.Controllers
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> Update([FromRoute] Guid id, ToDoTaskCreateRequest request)
+        public async Task<IActionResult> Update([FromRoute] Guid id, ToDoTaskUpdateRequest request)
         {
             var updatedTask = request.Adapt<ToDoTaskCreateDto>();
             var updated = await _toDoTaskService.UpdateAsync(id, updatedTask);
@@ -93,6 +84,13 @@ namespace ToDoDatabase.API.Controllers
         public async Task<IActionResult> ChangeStatusToUnimportant([FromRoute] Guid id)
         {
             await _toDoTaskService.MarkToDoTaskAsUnimportantAsync(id);
+            return Ok();
+        }
+
+        [HttpPatch("{id}/changePlannedDate")]
+        public async Task<IActionResult> ChangePlannedDateOfToDoTask([FromRoute] Guid id, DateOnly date)
+        {
+            await _toDoTaskService.ChangePlannedDateAsync(id, date);
             return Ok();
         }
     }

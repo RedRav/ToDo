@@ -9,7 +9,7 @@ namespace ToDoDatabase.Data.Interfaces
 {
     public interface IToDoListRepository
     {
-        Task<IEnumerable<ToDoList>> GetAll();
+        Task<IEnumerable<ToDoList>> GetAll(int pageNumber, int pageSize);
         Task<ToDoList?> GetById(Guid id);
         Task<ToDoList?> Create(ToDoList entity);
         Task<ToDoList?> Update(Guid id, ToDoList entity);

@@ -15,7 +15,7 @@ namespace ToDoDatabase.API.Models
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
         public bool IsImportant { get; set; }
-        public DateTime? PlannedDate { get; set; }
+        public DateOnly? PlannedDate { get; set; }
         public Guid? ListId { get; set; }
     }
 }

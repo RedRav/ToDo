@@ -9,16 +9,13 @@ namespace ToDoDatabase.Data.Interfaces
 {
     public interface IToDoTaskRepository
     {
-        Task<IEnumerable<ToDoTask>> GetAll(GetAll getAll);
+        Task<IEnumerable<ToDoTask>> GetAll(GetTasks getAll, int page, int pageSize);
         Task<ToDoTask?> GetById(Guid id);
         Task<ToDoTask?> Create(ToDoTask entity);
         Task<ToDoTask?> Update(Guid id, ToDoTask entity);
         Task<bool> UpdateCompletionStatus(Guid id, bool isCompleted);
         Task<bool> UpdateImportanceStatus(Guid id, bool isImportant);
         Task<bool> Delete(ToDoTask entity);
-        Task<IEnumerable<ToDoTask>> GetByPlannedDate(DateTime date);
-        Task<IEnumerable<ToDoTask>> GetImportant();
-        Task<IEnumerable<ToDoTask>> GetPlanned();
-        Task<IEnumerable<ToDoTask>> GetAllWithoutFilters();
+        Task<bool> ChangePlannedDate(Guid id, DateOnly date);
     }
 }

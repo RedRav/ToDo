@@ -1,4 +1,6 @@
+using Dapper;
 using FluentMigrator.Runner;
+using ToDoDatabase.API.Helper;
 using ToDoDatabase.Business.Interfaces;
 using ToDoDatabase.Business.Services;
 using ToDoDatabase.Data;
@@ -22,7 +24,6 @@ builder.Services.AddScoped<IToDoListRepository>(_ => new ToDoListRepository(conn
 
 builder.Services.AddScoped<IToDoTaskService, ToDoTaskService>();
 builder.Services.AddScoped<IToDoListService, ToDoListService>();
-builder.Services.AddScoped<ISpecialToDoListService, SpecialToDoListService>();
 
 builder.Services.AddFluentMigratorCore()
     .ConfigureRunner(rb => rb
@@ -31,6 +32,8 @@ builder.Services.AddFluentMigratorCore()
         .ScanIn(typeof(InitialMigration).Assembly).For.Migrations()
     )
     .AddLogging(lb => lb.AddFluentMigratorConsole());
+
+SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
 
 var app = builder.Build();
 

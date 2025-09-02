@@ -23,12 +23,12 @@ namespace ToDoDatabase.Data.Repositories
 
         public async Task<ToDoList?> Create(ToDoList entity)
         {
-            const string sql = @"INSERT INTO lists (id, title, is_deleted)
-                                VALUES (@Id, @Title, @IsDeleted)
+            const string sql = @"INSERT INTO lists (id, title, created_at, updated_at, is_deleted)
+                                VALUES (@Id, @Title, @CreatedAt, @UpdatedAt, @IsDeleted)
                                 RETURNING *";
 
-            using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QuerySingleAsync<ToDoList>(sql, entity);
+            await using var connection = new NpgsqlConnection(_connectionString);
+            return await connection.QuerySingleAsync<ToDoList?>(sql, entity);
         }
 
         public async Task<bool> Delete(Guid id)
@@ -36,19 +36,19 @@ namespace ToDoDatabase.Data.Repositories
             using var connection = new NpgsqlConnection(_connectionString);
             await connection.OpenAsync();
 
-            using var transaction = await connection.BeginTransactionAsync();
-
+            await using var transaction = await connection.BeginTransactionAsync();
             try
             {
-                const string deleteTasksSql = @"UPDATE tasks
-                                                SET is_deleted = true
-                                                WHERE list_id = @ListId";
-                await connection.ExecuteAsync(deleteTasksSql, new { ListId = id }, transaction);
-
-                const string deleteListsSql = @"UPDATE lists
-                                                SET is_deleted = true
-                                                WHERE id = @Id";
-                var affected = await connection.ExecuteAsync(deleteListsSql, new { Id = id }, transaction);
+                const string sql = @"UPDATE tasks
+                                    SET is_deleted = true,
+                                        updated_at = @Time
+                                    WHERE list_id = @ListId;
+                                    
+                                    UPDATE lists
+                                    SET is_deleted = true,
+                                        updated_at = @Time
+                                    WHERE id = @ListId";
+                var affected = await connection.ExecuteAsync(sql, new { ListId = id, Time = DateTime.UtcNow }, transaction);
 
                 await transaction.CommitAsync();
                 return affected > 0;
@@ -60,19 +60,29 @@ namespace ToDoDatabase.Data.Repositories
             }
         }
 
-        public async Task<IEnumerable<ToDoList>> GetAll()
+        public async Task<IEnumerable<ToDoList>> GetAll(int pageNumber, int pageSize)
         {
-            const string sql = @"SELECT id, title, is_deleted
+            const string sql = @"SELECT id, title, created_at, updated_at
                                 FROM lists
-                                WHERE is_deleted = false";
+                                WHERE is_deleted = false
+                                ORDER BY created_at DESC
+                                LIMIT @PageSize 
+                                OFFSET @Offset";
 
             using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QueryAsync<ToDoList>(sql);
+
+            var parameters = new
+            {
+                PageSize = pageSize,
+                Offset = (pageNumber - 1) * pageSize
+            };
+
+            return await connection.QueryAsync<ToDoList>(sql, parameters);
         }
 
         public async Task<ToDoList?> GetById(Guid id)
         {
-            const string sql = @"SELECT id, title, is_deleted
+            const string sql = @"SELECT id, title, created_at, updated_at
                                 FROM lists
                                 WHERE id = @Id
                                 AND is_deleted = false";
@@ -84,16 +94,18 @@ namespace ToDoDatabase.Data.Repositories
         public async Task<ToDoList?> Update(Guid id, ToDoList entity)
         {
             const string sql = @"UPDATE lists
-                                SET title = @Title
+                                SET title = @Title,
+                                    updated_at = @UpdatedAt
                                 WHERE id = @Id
-                                AND is_deletd = false
+                                AND is_deleted = false
                                 RETURNING *";
 
             using var connection = new NpgsqlConnection(_connectionString);
             return await connection.QueryFirstOrDefaultAsync<ToDoList>(sql, new
             {
                 Id = id,
-                entity.Title
+                entity.Title,
+                entity.UpdatedAt,
             });
         }
     }

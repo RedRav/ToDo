@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Mapster;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,15 +20,11 @@ namespace ToDoDatabase.Business.Services
             _repository = repository;
         }
 
-        public async Task<IEnumerable<ToDoListDto>> GetAllListsAsync()
+        public async Task<IEnumerable<ToDoListDto>> GetAllListsAsync(int page, int pageSize)
         {
-            var lists = await _repository.GetAll();
+            var lists = await _repository.GetAll(page, pageSize);
 
-            return lists.Select(list => new ToDoListDto
-            {
-                Id = list.Id,
-                Title = list.Title,
-            });
+            return lists.Adapt<IEnumerable<ToDoListDto>>();
         }
 
         public async Task<ToDoListDto?> GetListByIdAsync(Guid id)
@@ -35,45 +32,27 @@ namespace ToDoDatabase.Business.Services
             var list = await _repository.GetById(id);
             if (list == null) return null;
 
-            return new ToDoListDto()
-            {
-                Id = list.Id,
-                Title = list.Title,
-            };
+            return list.Adapt<ToDoListDto>();
         }
 
         public async Task<ToDoListDto> CreateListAsync(ToDoListCreateDto request)
         {
-            var entity = new ToDoList()
-            {
-                Title = request.Title,
-            };
+            var entity = request.Adapt<ToDoList>();
 
             var created = await _repository.Create(entity);
             if (created == null) return null;
 
-            return new ToDoListDto()
-            {
-                Id = created.Id,
-                Title = created.Title,
-            };
+            return created.Adapt<ToDoListDto>();
         }
 
         public async Task<ToDoListDto> UpdateListAsync(Guid id, ToDoListCreateDto request)
         {
-            var entity = new ToDoList()
-            {
-                Title = request.Title,
-            };
+            var entity = request.Adapt<ToDoList>();
 
             var updated = await _repository.Update(id, entity);
             if (updated == null) return null;
 
-            return new ToDoListDto()
-            {
-                Id = updated.Id,
-                Title = updated.Title,
-            };
+            return updated.Adapt<ToDoListDto>();
         }
 
         public async Task<bool> DeleteListAsync(Guid id)

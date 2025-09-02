@@ -38,9 +38,9 @@ namespace ToDoDatabase.Business.Services
             }
         }
 
-        public async Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync(GetAllDto dto)
+        public async Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync(GetTasksDto dto, int page, int pageSize)
         {
-            var toDoTasks = await _repository.GetAll(dto.Adapt<GetAll>());
+            var toDoTasks = await _repository.GetAll(dto.Adapt<GetTasks>(), page, pageSize);
 
             return toDoTasks.Adapt<IEnumerable<ToDoTaskDto>>();
         }
@@ -86,5 +86,9 @@ namespace ToDoDatabase.Business.Services
             return null;
         }
 
+        public async Task ChangePlannedDateAsync(Guid id, DateOnly date)
+        {
+            await _repository.ChangePlannedDate(id, date);
+        }
     }
 }

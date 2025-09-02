@@ -22,7 +22,7 @@ namespace ToDoDatabase.Data.Migrations
             Alter.Table("tasks")
                 .AddColumn("list_id").AsGuid().ForeignKey("lists", "id").Nullable()
                 .AddColumn("is_important").AsBoolean().NotNullable().WithDefaultValue(false)
-                .AddColumn("planned_date").AsDateTime().WithDefault(SystemMethods.CurrentUTCDateTime).Nullable();
+                .AddColumn("planned_date").AsDateTime().Nullable();
         }
 
         public override void Down()

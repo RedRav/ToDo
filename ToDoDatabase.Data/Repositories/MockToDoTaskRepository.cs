@@ -17,6 +17,16 @@ namespace ToDoDatabase.Data.Repositories
             _userTasks = new List<ToDoTask>();
         }
 
+        public Task<bool> ChangePlannedDate(Guid id, DateTime date)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> ChangePlannedDate(Guid id, DateOnly date)
+        {
+            throw new NotImplementedException();
+        }
+
         public Task<ToDoTask?> Create(ToDoTask entity)
         {
             if (entity == null) return null;
@@ -42,12 +52,22 @@ namespace ToDoDatabase.Data.Repositories
             return Task.FromResult(notDeletedTasks.AsEnumerable());
         }
 
-        public Task<IEnumerable<ToDoTask>> GetAll(GetAll getAll)
+        public Task<IEnumerable<ToDoTask>> GetAll(GetTasks getAll)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<IEnumerable<ToDoTask>> GetAll(GetTasks getAll, int page, int pageSize)
         {
             throw new NotImplementedException();
         }
 
         public Task<IEnumerable<ToDoTask>> GetAllWithoutFilters()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<IEnumerable<ToDoTask>> GetBaseListTasks()
         {
             throw new NotImplementedException();
         }
@@ -60,6 +80,11 @@ namespace ToDoDatabase.Data.Repositories
         }
 
         public Task<IEnumerable<ToDoTask>> GetByPlannedDate(DateTime date)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<IEnumerable<ToDoTask>> GetByPlannedDate(DateOnly date)
         {
             throw new NotImplementedException();
         }

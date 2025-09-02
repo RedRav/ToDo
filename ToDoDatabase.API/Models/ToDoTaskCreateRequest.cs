@@ -12,5 +12,6 @@ namespace ToDoDatabase.API.Models
         public required string Title { get; set; }
         public string? Description { get; set; }
         public Guid? ListId { get; set; }
+        public DateOnly? PlannedDate { get; set; }
     }
 }

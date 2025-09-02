@@ -9,7 +9,6 @@ namespace ToDoDatabase.API.Models
 {
     public class ToDoListCreateRequest
     {
-        [Required]
-        public string Title { get; set; }
+        public required string Title { get; set; }
     }
 }
