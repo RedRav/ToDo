@@ -1,0 +1,17 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ToDoDatabase.Data.Models
+{
+    public class GetTasks
+    {
+        public Guid? ListId { get; set; }
+        public bool? IsImportant { get; set; }
+        public DateOnly? PlannedDate { get; set; }
+        public bool? WithPlannedDates { get; set; }
+
+    }
+}

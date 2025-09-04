@@ -5,15 +5,17 @@ using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Data.Models;
 
-namespace ToDoDatabase.Data
+namespace ToDoDatabase.Data.Interfaces
 {
     public interface IToDoTaskRepository
     {
-        Task<IEnumerable<ToDoTask>> GetAll();
+        Task<IEnumerable<ToDoTask>> GetAll(GetTasks getAll, int page, int pageSize);
         Task<ToDoTask?> GetById(Guid id);
         Task<ToDoTask?> Create(ToDoTask entity);
         Task<ToDoTask?> Update(Guid id, ToDoTask entity);
         Task<bool> UpdateCompletionStatus(Guid id, bool isCompleted);
+        Task<bool> UpdateImportanceStatus(Guid id, bool isImportant);
         Task<bool> Delete(ToDoTask entity);
+        Task<bool> ChangePlannedDate(Guid id, DateOnly date);
     }
 }

@@ -1,11 +1,12 @@
-﻿using System;
+﻿using Mapster;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Business.Interfaces;
 using ToDoDatabase.Business.Models;
-using ToDoDatabase.Data;
+using ToDoDatabase.Data.Interfaces;
 using ToDoDatabase.Data.Models;
 
 namespace ToDoDatabase.Business.Services
@@ -21,23 +22,11 @@ namespace ToDoDatabase.Business.Services
 
         public async Task<ToDoTaskDto?> CreateToDoTaskAsync(ToDoTaskCreateDto dto)
         {
-            var entity = new ToDoTask()
-            {
-                Title = dto.Title,
-                Description = dto.Description,
-            };
+            var entity = dto.Adapt<ToDoTask>();
 
             var created = await _repository.Create(entity);
-            
-            return new ToDoTaskDto()
-            {
-                Id = created.Id,
-                Title = created.Title,
-                Description = created.Description,
-                IsCompleted = created.IsCompleted,
-                CreatedAt = created.CreatedAt,
-                UpdatedAt = created.UpdatedAt,
-            };
+
+            return created.Adapt<ToDoTaskDto>();
         }
 
         public async Task DeleteToDoTaskAsync(Guid id)
@@ -49,19 +38,11 @@ namespace ToDoDatabase.Business.Services
             }
         }
 
-        public async Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync()
+        public async Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync(GetTasksDto dto, int page, int pageSize)
         {
-            var toDoTasks = await _repository.GetAll();
+            var toDoTasks = await _repository.GetAll(dto.Adapt<GetTasks>(), page, pageSize);
 
-            return toDoTasks.Select(dto => new ToDoTaskDto()
-            {
-                Id = dto.Id,
-                Title = dto.Title,
-                Description = dto.Description,
-                IsCompleted = dto.IsCompleted,
-                CreatedAt = dto.CreatedAt,
-                UpdatedAt = dto.UpdatedAt,
-            });
+            return toDoTasks.Adapt<IEnumerable<ToDoTaskDto>>();
         }
 
         public async Task<ToDoTaskDto?> GetToDoTaskByIdAsync(Guid id)
@@ -69,15 +50,7 @@ namespace ToDoDatabase.Business.Services
             var toDoTask = await _repository.GetById(id);
             if (toDoTask != null)
             {
-                return new ToDoTaskDto()
-                {
-                    Id = toDoTask.Id,
-                    Title = toDoTask.Title,
-                    Description = toDoTask.Description,
-                    IsCompleted = toDoTask.IsCompleted,
-                    CreatedAt = toDoTask.CreatedAt,
-                    UpdatedAt = toDoTask.UpdatedAt,
-                };
+                return toDoTask.Adapt<ToDoTaskDto>();
             }
             return null;
         }
@@ -85,7 +58,6 @@ namespace ToDoDatabase.Business.Services
         public async Task MarkToDoTaskAsCompletedAsync(Guid id)
         {
             await _repository.UpdateCompletionStatus(id, true);
-            
         }
 
         public async Task MarkToDoTaskAsIncompleteAsync(Guid id)
@@ -93,28 +65,30 @@ namespace ToDoDatabase.Business.Services
             await _repository.UpdateCompletionStatus(id, false);
         }
 
+        public async Task MarkToDoTaskAsImportantAsync(Guid id)
+        {
+            await _repository.UpdateImportanceStatus(id, true);
+        }
+
+        public async Task MarkToDoTaskAsUnimportantAsync(Guid id)
+        {
+            await _repository.UpdateImportanceStatus(id, false);
+        }
+
         public async Task<ToDoTaskDto?> UpdateAsync(Guid id, ToDoTaskCreateDto dto)
         {
-            var updated = new ToDoTask()
-            {
-                Title = dto.Title,
-                Description = dto.Description,
-            };
+            var updated = dto.Adapt<ToDoTask>();
             var updatedTask = await _repository.Update(id, updated);
             if (updatedTask != null)
             {
-                return new ToDoTaskDto()
-                {
-                    Id = updatedTask.Id,
-                    Title = updatedTask.Title,
-                    Description = updatedTask.Description,
-                    IsCompleted = updatedTask.IsCompleted,
-                    CreatedAt = updatedTask.CreatedAt,
-                    UpdatedAt = updatedTask.UpdatedAt,
-                };
+                return updatedTask.Adapt<ToDoTaskDto>();
             }
             return null;
         }
 
+        public async Task ChangePlannedDateAsync(Guid id, DateOnly date)
+        {
+            await _repository.ChangePlannedDate(id, date);
+        }
     }
 }

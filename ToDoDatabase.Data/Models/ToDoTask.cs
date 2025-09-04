@@ -16,5 +16,8 @@ namespace ToDoDatabase.Data.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         public bool IsDeleted { get; set; } = false;
+        public bool IsImportant { get; set; } = false;
+        public DateOnly? PlannedDate { get; set; }
+        public Guid? ListId { get; set; }
     }
 }

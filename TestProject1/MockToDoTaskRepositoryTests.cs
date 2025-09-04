@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
-using ToDoDatabase.Data;
 using ToDoDatabase.Data.Models;
+using ToDoDatabase.Data.Repositories;
 
 namespace TestProject1
 {

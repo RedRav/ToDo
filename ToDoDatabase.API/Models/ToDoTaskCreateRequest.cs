@@ -9,8 +9,9 @@ namespace ToDoDatabase.API.Models
 {
     public class ToDoTaskCreateRequest
     {
-        [Required]
-        public string Title { get; set; }
+        public required string Title { get; set; }
         public string? Description { get; set; }
+        public Guid? ListId { get; set; }
+        public DateOnly? PlannedDate { get; set; }
     }
 }
