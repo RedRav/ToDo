@@ -20,11 +20,11 @@ namespace ToDoDatabase.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] GetTasksRequest getAllRequest, int page = 1, int pageSize = 10)
+        public async Task<IActionResult> GetAll([FromQuery] GetTasksRequest getAllRequest)
         {
             var dto = getAllRequest.Adapt<GetTasksDto>();
 
-            var tasks = await _toDoTaskService.GetAllToDoTasksAsync(dto, page, pageSize);
+            var tasks = await _toDoTaskService.GetAllToDoTasksAsync(dto);
             return Ok(tasks.Adapt<IEnumerable<ToDoTaskResponse>>());
         }
 

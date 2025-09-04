@@ -21,9 +21,11 @@ var connectionString = builder.Configuration.GetConnectionString("PostgreSQL")
     ?? throw new ArgumentNullException("PostgreSQL connection string is not configured");
 builder.Services.AddScoped<IToDoTaskRepository>(_ => new PgToDoTaskRepository(connectionString));
 builder.Services.AddScoped<IToDoListRepository>(_ => new ToDoListRepository(connectionString));
+builder.Services.AddScoped<IToDoGroupRepository>(_ => new ToDoGroupRepository(connectionString));
 
 builder.Services.AddScoped<IToDoTaskService, ToDoTaskService>();
 builder.Services.AddScoped<IToDoListService, ToDoListService>();
+builder.Services.AddScoped<IToDoGroupService, ToDoGroupService>();
 
 builder.Services.AddFluentMigratorCore()
     .ConfigureRunner(rb => rb

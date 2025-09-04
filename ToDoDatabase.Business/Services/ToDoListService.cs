@@ -20,9 +20,9 @@ namespace ToDoDatabase.Business.Services
             _repository = repository;
         }
 
-        public async Task<IEnumerable<ToDoListDto>> GetAllListsAsync(int page, int pageSize)
+        public async Task<IEnumerable<ToDoListDto>> GetAllListsAsync(ToDoListPaginationDto paginationDto)
         {
-            var lists = await _repository.GetAll(page, pageSize);
+            var lists = await _repository.GetAll(paginationDto.Adapt<ToDoListPagination>());
 
             return lists.Adapt<IEnumerable<ToDoListDto>>();
         }
@@ -63,6 +63,11 @@ namespace ToDoDatabase.Business.Services
                 return await _repository.Delete(id);
             }
             return false;
+        }
+
+        public async Task ChangeGroupAsync(Guid listId, Guid? groupId)
+        {
+            await _repository.ChangeGroup(listId, groupId);
         }
     }
 }

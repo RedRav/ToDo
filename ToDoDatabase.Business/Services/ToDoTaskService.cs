@@ -38,9 +38,9 @@ namespace ToDoDatabase.Business.Services
             }
         }
 
-        public async Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync(GetTasksDto dto, int page, int pageSize)
+        public async Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync(GetTasksDto dto)
         {
-            var toDoTasks = await _repository.GetAll(dto.Adapt<GetTasks>(), page, pageSize);
+            var toDoTasks = await _repository.GetAll(dto.Adapt<GetTasks>());
 
             return toDoTasks.Adapt<IEnumerable<ToDoTaskDto>>();
         }

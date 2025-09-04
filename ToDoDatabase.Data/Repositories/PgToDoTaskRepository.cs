@@ -45,12 +45,9 @@ namespace ToDoDatabase.Data.Repositories
             return affectedRows > 0;
         }
 
-        public async Task<IEnumerable<ToDoTask>> GetAll(GetTasks getTasks, int page, int pageSize)
+        public async Task<IEnumerable<ToDoTask>> GetAll(GetTasks getTasks)
         {
-            var conditions = new List<string>
-            {
-                "is_deleted = false"
-            };
+            var whereClause = new StringBuilder("is_deleted = false");
 
             var parameters = new DynamicParameters();
             
@@ -58,40 +55,38 @@ namespace ToDoDatabase.Data.Repositories
             {
                 if (getTasks.ListId == null)
                 {
-                    conditions.Add("list_id IS NULL");
+                    whereClause.Append(" AND list_id IS NULL");
                 }
                 else
                 {
-                    conditions.Add("list_id = @ListId");
+                    whereClause.Append(" AND list_id = @ListId");
                     parameters.Add("ListId", getTasks.ListId);
                 }
             }
 
             if (getTasks.IsImportant != null)
             {
-                conditions.Add("is_important = @IsImportant");
+                whereClause.Append(" AND is_important = @IsImportant");
                 parameters.Add("IsImportant", getTasks.IsImportant);
             }
 
             if (getTasks.PlannedDate != null)
             {
-                conditions.Add("planned_date = @PlannedDate");
+                whereClause.Append(" AND planned_date = @PlannedDate");
                 parameters.Add("PlannedDate", getTasks.PlannedDate?.ToDateTime(TimeOnly.MinValue));
             }
 
             if (getTasks.PlannedDate == null && getTasks.WithPlannedDates == true)
             {
-                conditions.Add(@"planned_date IS NOT NULL");
+                whereClause.Append(" AND planned_date IS NOT NULL");
             }
-
-            string whereClause = string.Join(" AND ", conditions);
 
             string orderBy = getTasks.WithPlannedDates == true && !getTasks.PlannedDate.HasValue
                 ? "ORDER BY planned_date ASC"
                 : "ORDER BY created_at DESC";
 
-            parameters.Add("PageSize", pageSize);
-            parameters.Add("Offset", (page - 1) * pageSize);
+            parameters.Add("PageSize", getTasks.PageSize);
+            parameters.Add("Offset", (getTasks.Page - 1) * getTasks.PageSize);
 
             string sql = $@"
                 SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, is_important, planned_date, list_id

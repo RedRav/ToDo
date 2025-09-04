@@ -20,9 +20,9 @@ namespace ToDoDatabase.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> GetAll([FromQuery]ToDoListPaginationRequest toDoListPaginationRequest)
         {
-            var lists = await _listService.GetAllListsAsync(page, pageSize);
+            var lists = await _listService.GetAllListsAsync(toDoListPaginationRequest.Adapt<ToDoListPaginationDto>());
 
             return Ok(lists.Adapt<IEnumerable<ToDoListResponse>>());
         }
@@ -58,6 +58,13 @@ namespace ToDoDatabase.API.Controllers
             if (!success)
                 return NotFound();
 
+            return Ok();
+        }
+
+        [HttpPatch("{listId}/changeGroup")]
+        public async Task<IActionResult> ChangeGroup([FromRoute] Guid listId, Guid? groupId)
+        {
+            await _listService.ChangeGroupAsync(listId, groupId);
             return Ok();
         }
     }

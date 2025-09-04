@@ -8,5 +8,7 @@ namespace ToDoDatabase.API.Models
         public bool? IsImportant { get; set; }
         public DateOnly? PlannedDate { get; set; }
         public bool? WithPlannedDates { get; set; }
+        public int Page { get; set; }
+        public int PageSize { get; set; }
     }
 }
