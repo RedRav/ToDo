@@ -27,7 +27,7 @@ namespace ToDoDatabase.Data.Repositories
                                 RETURNING *";
 
             await using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QuerySingleAsync<ToDoGroup?>(sql, entity);
+            return await connection.QueryFirstAsync<ToDoGroup?>(sql, entity);
         }
 
         public async Task<bool> Delete(Guid id)
@@ -77,7 +77,7 @@ namespace ToDoDatabase.Data.Repositories
                                 AND is_deleted = false";
 
             await using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QuerySingleOrDefaultAsync<ToDoGroup>(sql, new { GroupId = id });
+            return await connection.QueryFirstOrDefaultAsync<ToDoGroup>(sql, new { GroupId = id });
         }
 
         public async Task<ToDoGroup?> Update(Guid id, ToDoGroup entity)

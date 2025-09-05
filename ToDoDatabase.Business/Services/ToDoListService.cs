@@ -14,10 +14,12 @@ namespace ToDoDatabase.Business.Services
     public class ToDoListService : IToDoListService
     {
         private readonly IToDoListRepository _repository;
+        private readonly IToDoGroupRepository _groupRepository;
 
-        public ToDoListService(IToDoListRepository repository)
+        public ToDoListService(IToDoListRepository repository, IToDoGroupRepository groupRepository)
         {
             _repository = repository;
+            _groupRepository = groupRepository;
         }
 
         public async Task<IEnumerable<ToDoListDto>> GetAllListsAsync(ToDoListPaginationDto paginationDto)
@@ -65,9 +67,19 @@ namespace ToDoDatabase.Business.Services
             return false;
         }
 
-        public async Task ChangeGroupAsync(Guid listId, Guid? groupId)
+        public async Task<bool> ChangeGroupAsync(Guid listId, Guid? groupId)
         {
-            await _repository.ChangeGroup(listId, groupId);
+            var list = await _repository.GetById(listId);
+            if (list == null) return false;
+
+            if (groupId != null)
+            {
+                var group = await _groupRepository.GetById((Guid)groupId);
+                if (group == null) return false;
+            }
+
+            var success = await _repository.ChangeGroup(listId, groupId);
+            return success;
         }
     }
 }

@@ -2,6 +2,7 @@
 using Mapster;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
+using ToDoDatabase.API.Extensions;
 using ToDoDatabase.API.Models;
 using ToDoDatabase.Business.Interfaces;
 using ToDoDatabase.Business.Models;
@@ -23,15 +24,14 @@ namespace ToDoDatabase.API.Controllers
         public async Task<IActionResult> GetAll([FromQuery]ToDoListPaginationRequest toDoListPaginationRequest)
         {
             var lists = await _listService.GetAllListsAsync(toDoListPaginationRequest.Adapt<ToDoListPaginationDto>());
-
-            return Ok(lists.Adapt<IEnumerable<ToDoListResponse>>());
+            return this.ToActionResult(lists.Adapt<IEnumerable<ToDoListResponse>>());
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById([FromRoute] Guid id)
         {
             var list = await _listService.GetListByIdAsync(id);
-            return Ok(list.Adapt<ToDoListResponse>());
+            return this.ToActionResult(list.Adapt<ToDoListResponse>());
         }
 
         [HttpPost]
@@ -39,33 +39,28 @@ namespace ToDoDatabase.API.Controllers
         {
             var listCreateDto = request.Adapt<ToDoListCreateDto>();
             var created = await _listService.CreateListAsync(listCreateDto);
-            return Ok(created.Adapt<ToDoListResponse>());
+            return this.ToActionResult(created.Adapt<ToDoListResponse>());
         }
 
         [HttpPatch("{id}")]
         public async Task<IActionResult> Update([FromRoute] Guid id, ToDoListCreateRequest request)
         {
             var updated = await _listService.UpdateListAsync(id, request.Adapt<ToDoListCreateDto>());
-            if (updated == null)
-                return NotFound();
-            return Ok(updated.Adapt<ToDoListResponse>());
+            return this.ToActionResult(updated.Adapt<ToDoListResponse>());
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete([FromRoute] Guid id)
         {
             var success = await _listService.DeleteListAsync(id);
-            if (!success)
-                return NotFound();
-
-            return Ok();
+            return this.ToActionResult(success);
         }
 
         [HttpPatch("{listId}/changeGroup")]
         public async Task<IActionResult> ChangeGroup([FromRoute] Guid listId, Guid? groupId)
         {
-            await _listService.ChangeGroupAsync(listId, groupId);
-            return Ok();
+            var success = await _listService.ChangeGroupAsync(listId, groupId);
+            return this.ToActionResult(success);
         }
     }
 }

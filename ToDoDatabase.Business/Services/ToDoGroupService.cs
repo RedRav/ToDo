@@ -32,7 +32,7 @@ namespace ToDoDatabase.Business.Services
 
         public async Task<bool> DeleteGroupAsync(Guid id)
         {
-            var group = _repository.GetById(id);
+            var group = await _repository.GetById(id);
             if (group != null)
             {
                 return await _repository.Delete(id);

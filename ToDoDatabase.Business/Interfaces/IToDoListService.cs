@@ -14,6 +14,6 @@ namespace ToDoDatabase.Business.Interfaces
         Task<ToDoListDto> CreateListAsync(ToDoListCreateDto request);
         Task<ToDoListDto> UpdateListAsync(Guid id, ToDoListCreateDto request);
         Task<bool> DeleteListAsync(Guid id);
-        Task ChangeGroupAsync(Guid listId, Guid? groupId);
+        Task<bool> ChangeGroupAsync(Guid listId, Guid? groupId);
     }
 }

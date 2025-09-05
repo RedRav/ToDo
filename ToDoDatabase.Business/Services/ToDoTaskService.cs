@@ -29,13 +29,14 @@ namespace ToDoDatabase.Business.Services
             return created.Adapt<ToDoTaskDto>();
         }
 
-        public async Task DeleteToDoTaskAsync(Guid id)
+        public async Task<bool> DeleteToDoTaskAsync(Guid id)
         {
             var toDoTask = await _repository.GetById(id);
             if (toDoTask != null)
             {
-                await _repository.Delete(toDoTask);
+                return await _repository.Delete(toDoTask);
             }
+            return false;
         }
 
         public async Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync(GetTasksDto dto)
@@ -55,30 +56,10 @@ namespace ToDoDatabase.Business.Services
             return null;
         }
 
-        public async Task MarkToDoTaskAsCompletedAsync(Guid id)
-        {
-            await _repository.UpdateCompletionStatus(id, true);
-        }
-
-        public async Task MarkToDoTaskAsIncompleteAsync(Guid id)
-        {
-            await _repository.UpdateCompletionStatus(id, false);
-        }
-
-        public async Task MarkToDoTaskAsImportantAsync(Guid id)
-        {
-            await _repository.UpdateImportanceStatus(id, true);
-        }
-
-        public async Task MarkToDoTaskAsUnimportantAsync(Guid id)
-        {
-            await _repository.UpdateImportanceStatus(id, false);
-        }
-
         public async Task<ToDoTaskDto?> UpdateAsync(Guid id, ToDoTaskCreateDto dto)
         {
-            var updated = dto.Adapt<ToDoTask>();
-            var updatedTask = await _repository.Update(id, updated);
+            var toDoTask = dto.Adapt<ToDoTask>();
+            var updatedTask = await _repository.Update(id, toDoTask);
             if (updatedTask != null)
             {
                 return updatedTask.Adapt<ToDoTaskDto>();
@@ -86,9 +67,54 @@ namespace ToDoDatabase.Business.Services
             return null;
         }
 
-        public async Task ChangePlannedDateAsync(Guid id, DateOnly date)
+        public async Task<bool> MarkToDoTaskAsCompletedAsync(Guid id)
         {
-            await _repository.ChangePlannedDate(id, date);
+            var toDoTask = await _repository.GetById(id);
+            if (toDoTask != null)
+            {
+                return await _repository.UpdateCompletionStatus(id, true);
+            }
+            return false;
+        }
+
+        public async Task<bool> MarkToDoTaskAsIncompleteAsync(Guid id)
+        {
+            var toDoTask = await _repository.GetById(id);
+            if (toDoTask != null)
+            {
+                return await _repository.UpdateCompletionStatus(id, false);
+            }
+            return false;
+        }
+
+        public async Task<bool> MarkToDoTaskAsImportantAsync(Guid id)
+        {
+            var toDoTask = await _repository.GetById(id);
+            if (toDoTask != null)
+            {
+                return await _repository.UpdateImportanceStatus(id, true);
+            }
+            return false; 
+        }
+
+        public async Task<bool> MarkToDoTaskAsUnimportantAsync(Guid id)
+        {
+            var toDoTask = await _repository.GetById(id);
+            if (toDoTask != null)
+            {
+                return await _repository.UpdateImportanceStatus(id, false);
+            }
+            return false;           
+        }
+
+        public async Task<bool> ChangePlannedDateAsync(Guid id, DateOnly date)
+        {
+            var toDoTask = await _repository.GetById(id);
+            if (toDoTask != null)
+            {
+                return await _repository.ChangePlannedDate(id, date);
+            }
+            return false;            
         }
     }
 }

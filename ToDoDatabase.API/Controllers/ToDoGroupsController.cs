@@ -1,5 +1,6 @@
 ﻿using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using ToDoDatabase.API.Extensions;
 using ToDoDatabase.API.Models;
 using ToDoDatabase.Business.Interfaces;
 using ToDoDatabase.Business.Models;
@@ -21,14 +22,14 @@ namespace ToDoDatabase.API.Controllers
         public async Task<IActionResult> GetAll()
         {
             var groups = await _groupService.GetAllGroupsAsync();
-            return Ok(groups.Adapt<IEnumerable<ToDoGroupResponse>>());
+            return this.ToActionResult(groups.Adapt<IEnumerable<ToDoGroupResponse>>());
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById([FromRoute] Guid id)
         {
             var group = await _groupService.GetGroupByIdAsync(id);
-            return Ok(group.Adapt<ToDoGroupResponse>());
+            return this.ToActionResult(group.Adapt<ToDoGroupResponse>());
         }
 
         [HttpPost]
@@ -36,7 +37,7 @@ namespace ToDoDatabase.API.Controllers
         {
             var groupCreateDto = request.Adapt<ToDoGroupCreateDto>();
             var created = await _groupService.CreateGroupAsync(groupCreateDto);
-            return Ok(created.Adapt<ToDoGroupResponse>());
+            return this.ToActionResult(created.Adapt<ToDoGroupResponse>());
         }
 
         [HttpPatch("{id}")]
@@ -44,20 +45,14 @@ namespace ToDoDatabase.API.Controllers
         {
             var groupCreateDto = request.Adapt<ToDoGroupCreateDto>();
             var updated = await _groupService.UpdateGroupAsync(id, groupCreateDto);
-            if (updated == null)
-                return NotFound();
-            return Ok(updated.Adapt<ToDoGroupResponse>());
+            return this.ToActionResult(updated.Adapt<ToDoGroupResponse>());
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete([FromRoute] Guid id)
         {
             var success = await _groupService.DeleteGroupAsync(id);
-            if (!success)
-            {
-                return NotFound();
-            }
-            return Ok();
+            return this.ToActionResult(success);
         }
     }
 }
