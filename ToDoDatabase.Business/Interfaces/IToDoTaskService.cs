@@ -18,6 +18,7 @@ namespace ToDoDatabase.Business.Interfaces
         Task<bool> MarkToDoTaskAsIncompleteAsync(Guid id);
         Task<bool> MarkToDoTaskAsImportantAsync(Guid id);
         Task<bool> MarkToDoTaskAsUnimportantAsync(Guid id);
-        Task<bool> ChangePlannedDateAsync(Guid id, DateOnly date);
+        Task<bool> ChangePlannedDateAsync(Guid id, DateOnly? date);
+        Task<bool> ChangeRepeatanceAsync(Guid id, RepeatanceDto? dto);
     }
 }

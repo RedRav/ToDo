@@ -16,6 +16,7 @@ namespace ToDoDatabase.Data.Interfaces
         Task<bool> UpdateCompletionStatus(Guid id, bool isCompleted);
         Task<bool> UpdateImportanceStatus(Guid id, bool isImportant);
         Task<bool> Delete(ToDoTask entity);
-        Task<bool> ChangePlannedDate(Guid id, DateOnly date);
+        Task<bool> ChangePlannedDate(Guid id, DateOnly? date);
+        Task<bool> ChangeRepeatance(Guid id, Repeatance? repeat);
     }
 }

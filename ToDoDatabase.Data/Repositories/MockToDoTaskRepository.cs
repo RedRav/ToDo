@@ -27,6 +27,16 @@ namespace ToDoDatabase.Data.Repositories
             throw new NotImplementedException();
         }
 
+        public Task<bool> ChangePlannedDate(Guid id, DateOnly? date)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> ChangeRepeatance(Guid id, Repeatance repeat)
+        {
+            throw new NotImplementedException();
+        }
+
         public Task<ToDoTask?> Create(ToDoTask entity)
         {
             if (entity == null) return null;

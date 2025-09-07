@@ -19,5 +19,10 @@ namespace ToDoDatabase.Data.Models
         public bool IsImportant { get; set; } = false;
         public DateOnly? PlannedDate { get; set; }
         public Guid? ListId { get; set; }
+
+        public bool IsRepeating { get; set; }
+        public int? RepeatInterval { get; set; }
+        public RepeatType? RepeatType { get; set; }
+        public List<DayOfWeek>? RepeatDays { get; set; }
     }
 }

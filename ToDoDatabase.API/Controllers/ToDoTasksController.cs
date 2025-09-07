@@ -88,9 +88,16 @@ namespace ToDoDatabase.API.Controllers
         }
 
         [HttpPatch("{id}/changePlannedDate")]
-        public async Task<IActionResult> ChangePlannedDateOfToDoTask([FromRoute] Guid id, [FromBody] DateOnly date)
+        public async Task<IActionResult> ChangePlannedDateOfToDoTask([FromRoute] Guid id, [FromBody] DateOnly? date)
         {
             var success = await _toDoTaskService.ChangePlannedDateAsync(id, date);
+            return this.ToActionResult(success);
+        }
+
+        [HttpPatch("{id}/changeRepeatance")]
+        public async Task<IActionResult> ChangeRepeatance([FromRoute] Guid id, [FromBody] RepeatanceRequest? repeatanceRequest)
+        {
+            var success = await _toDoTaskService.ChangeRepeatanceAsync(id, repeatanceRequest.Adapt<RepeatanceDto>());
             return this.ToActionResult(success);
         }
     }

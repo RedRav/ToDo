@@ -26,8 +26,8 @@ namespace ToDoDatabase.Data.Repositories
         public async Task<ToDoTask?> Create(ToDoTask entity)
         {
             using var connection = new NpgsqlConnection(_connectionString);
-            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id)
-                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @IsImportant, @PlannedDate, @ListId)
+            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days)
+                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @IsImportant, @PlannedDate, @ListId, @IsRepeating, @RepeatInterval, @RepeatType, @RepeatDays)
                                 RETURNING *";
 
             return await connection.QuerySingleAsync<ToDoTask>(sql, entity);
@@ -50,7 +50,7 @@ namespace ToDoDatabase.Data.Repositories
             var whereClause = new StringBuilder("is_deleted = false");
 
             var parameters = new DynamicParameters();
-            
+
             if (getTasks.PlannedDate == null && getTasks.WithPlannedDates != true && getTasks.IsImportant == null)
             {
                 if (getTasks.ListId == null)
@@ -103,7 +103,7 @@ namespace ToDoDatabase.Data.Repositories
         public async Task<ToDoTask?> GetById(Guid id)
         {
             const string sql = @"
-                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, is_important, planned_date, list_id
+                SELECT id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days
                 FROM tasks
                 WHERE id = @Id 
                 AND is_deleted = false";
@@ -155,7 +155,7 @@ namespace ToDoDatabase.Data.Repositories
             return affectedRows > 0;
         }
 
-        public async Task<bool> ChangePlannedDate(Guid id, DateOnly date)
+        public async Task<bool> ChangePlannedDate(Guid id, DateOnly? date)
         {
             const string sql = @"UPDATE tasks
                                 SET planned_date = @PlannedDate,
@@ -164,7 +164,48 @@ namespace ToDoDatabase.Data.Repositories
                                 AND id = @Id";
 
             using var connection = new NpgsqlConnection(_connectionString);
-            var affected = await connection.ExecuteAsync(sql, new { Id = id, PlannedDate = date.ToDateTime(TimeOnly.MinValue), UpdatedAt = DateTime.UtcNow });
+            var affected = await connection.ExecuteAsync(sql, new
+            {
+                Id = id,
+                PlannedDate = date?.ToDateTime(TimeOnly.MinValue),
+                UpdatedAt = DateTime.UtcNow
+            });
+            return affected > 0;
+        }
+
+        public async Task<bool> ChangeRepeatance(Guid id, Repeatance? repeatance)
+        {
+            string sql;
+            if (repeatance == null)
+            {
+                sql = @"UPDATE tasks
+                       SET is_repeating = false,
+                           repeat_interval = @RepeatInterval,
+                           repeat_type = @RepeatType,
+                           repeat_days = @RepeatDays
+                       WHERE is_deleted = false
+                       AND id = @Id";
+            }
+            else
+            {
+                sql = @"UPDATE tasks
+                       SET is_repeating = true,
+                           repeat_interval = @RepeatInterval,
+                           repeat_type = @RepeatType,
+                           repeat_days = @RepeatDays
+                       WHERE is_deleted = false
+                       AND id = @Id";
+            }
+            using var connection = new NpgsqlConnection(_connectionString);
+            var affected = await connection.ExecuteAsync(sql, new
+            {
+                Id = id,
+                repeatance?.RepeatInterval,
+                repeatance?.RepeatType,
+                RepeatDays = repeatance?.RepeatDays != null
+                    ? string.Join(", ", repeatance.RepeatDays.Select(d => d.ToString()))
+                    : null
+            });
             return affected > 0;
         }
     }
