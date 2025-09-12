@@ -8,7 +8,6 @@ namespace ToDoDatabase.Data.Models
 {
     public enum RepeatType
     {
-        None,
         Daily,
         Weekly,
         Monthly,

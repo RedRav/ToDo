@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Data.Interfaces;
 using ToDoDatabase.Data.Models;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using ToDoDatabase.Data.Extensions;
 
 namespace ToDoDatabase.Data.Repositories
 {
@@ -25,15 +25,15 @@ namespace ToDoDatabase.Data.Repositories
 
         public async Task<ToDoTask?> Create(ToDoTask entity)
         {
-            using var connection = new NpgsqlConnection(_connectionString);
             const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days)
                                 VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @IsImportant, @PlannedDate, @ListId, @IsRepeating, @RepeatInterval, @RepeatType, @RepeatDays)
                                 RETURNING *";
 
+            using var connection = new NpgsqlConnection(_connectionString);
             return await connection.QuerySingleAsync<ToDoTask>(sql, entity);
         }
 
-        public async Task<bool> Delete(ToDoTask entity)
+        public async Task<bool> Delete(Guid id)
         {
             const string sql = @"UPDATE tasks
                                 SET is_deleted = true,
@@ -41,7 +41,7 @@ namespace ToDoDatabase.Data.Repositories
                                 WHERE id = @Id";
 
             using var connection = new NpgsqlConnection(_connectionString);
-            int affectedRows = await connection.ExecuteAsync(sql, new { entity.Id, UpdatedAt = DateTime.UtcNow });
+            int affectedRows = await connection.ExecuteAsync(sql, new { Id = id, UpdatedAt = DateTime.UtcNow });
             return affectedRows > 0;
         }
 
@@ -143,6 +143,63 @@ namespace ToDoDatabase.Data.Repositories
             return affectedRows > 0;
         }
 
+        public async Task<bool> MarkAsCompletedWithRecurrenceAsync(Guid id)
+        {
+            using var connection = new NpgsqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            using var transaction = await connection.BeginTransactionAsync();
+
+            try
+            {
+                const string selectSql = @"SELECT * FROM tasks WHERE id = @Id";
+                var toDoTask = await connection.QueryFirstOrDefaultAsync<ToDoTask>(
+                    selectSql, new { Id = id }, transaction);
+
+                if (toDoTask == null)
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
+
+
+                const string updateSql = @"UPDATE tasks
+                                          SET is_completed = true,
+                                              updated_at = @UpdatedAt
+                                          WHERE id = @Id";
+
+                var affectedRows = await connection.ExecuteAsync(updateSql, new { Id = id, UpdatedAt = DateTime.UtcNow }, transaction);
+
+                if (affectedRows == 0)
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
+
+
+                if (toDoTask.IsRepeating)
+                {
+                    const string insertSql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days)
+                                               VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @IsImportant, @PlannedDate, @ListId, @IsRepeating, @RepeatInterval, @RepeatType, @RepeatDays)";
+
+                    toDoTask.Id = Guid.NewGuid();
+                    toDoTask.PlannedDate = toDoTask.GetNextPlannedDate();
+                    toDoTask.CreatedAt = DateTime.UtcNow;
+                    toDoTask.UpdatedAt = DateTime.UtcNow;
+
+                    await connection.QuerySingleAsync(insertSql, toDoTask, transaction);
+                }
+
+                await transaction.CommitAsync();
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
         public async Task<bool> UpdateImportanceStatus(Guid id, bool isImportant)
         {
             const string sql = @"UPDATE tasks
@@ -175,36 +232,24 @@ namespace ToDoDatabase.Data.Repositories
 
         public async Task<bool> ChangeRepeatance(Guid id, Repeatance? repeatance)
         {
-            string sql;
-            if (repeatance == null)
-            {
-                sql = @"UPDATE tasks
-                       SET is_repeating = false,
-                           repeat_interval = @RepeatInterval,
-                           repeat_type = @RepeatType,
-                           repeat_days = @RepeatDays
-                       WHERE is_deleted = false
-                       AND id = @Id";
-            }
-            else
-            {
-                sql = @"UPDATE tasks
-                       SET is_repeating = true,
-                           repeat_interval = @RepeatInterval,
-                           repeat_type = @RepeatType,
-                           repeat_days = @RepeatDays
-                       WHERE is_deleted = false
-                       AND id = @Id";
-            }
+            var isRepeating = repeatance != null;
+
+            const string sql = @"UPDATE tasks
+                                SET is_repeating = @IsRepeating,
+                                    repeat_interval = @RepeatInterval,
+                                    repeat_type = @RepeatType,
+                                    repeat_days = @RepeatDays
+                                WHERE is_deleted = false
+                                AND id = @Id";
+
             using var connection = new NpgsqlConnection(_connectionString);
             var affected = await connection.ExecuteAsync(sql, new
             {
                 Id = id,
-                repeatance?.RepeatInterval,
-                repeatance?.RepeatType,
-                RepeatDays = repeatance?.RepeatDays != null
-                    ? string.Join(", ", repeatance.RepeatDays.Select(d => d.ToString()))
-                    : null
+                IsRepeating = isRepeating,
+                RepeatInterval = repeatance?.RepeatInterval,
+                RepeatType = repeatance?.RepeatType,
+                RepeatDays = repeatance?.RepeatDays
             });
             return affected > 0;
         }

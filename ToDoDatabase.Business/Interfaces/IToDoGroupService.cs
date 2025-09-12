@@ -11,8 +11,8 @@ namespace ToDoDatabase.Business.Interfaces
     {
         Task<IEnumerable<ToDoGroupDto>> GetAllGroupsAsync();
         Task<ToDoGroupDto?> GetGroupByIdAsync(Guid id);
-        Task<ToDoGroupDto> CreateGroupAsync(ToDoGroupCreateDto request);
-        Task<ToDoGroupDto> UpdateGroupAsync(Guid id, ToDoGroupCreateDto request);
+        Task<ToDoGroupDto?> CreateGroupAsync(ToDoGroupCreateDto request);
+        Task<ToDoGroupDto?> UpdateGroupAsync(Guid id, ToDoGroupCreateDto request);
         Task<bool> DeleteGroupAsync(Guid id);
     }
 }

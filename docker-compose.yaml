@@ -1,0 +1,36 @@
+services:
+#  api:
+#    build: 
+#      context: .
+#      dockerfile: ToDoDatabase.API/Dockerfile
+#    container_name: todo_api
+#    ports:
+#      - "5184:8080"  # наружный порт 5184 -> внутренний 8080
+#      - "7022:8081"  # наружный порт 7022 -> внутренний 8081 (https)
+#    environment:
+#      ASPNETCORE_ENVIRONMENT: Development
+#      ConnectionStrings__PostgreSQL: Host=db;Port=5435;Database=todo_db;Username=postgres;Password=1234
+#    depends_on:
+#      db:
+#        condition: service_healthy
+#
+  db:
+    image: postgres:16
+    restart: always
+    container_name: todo_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: todo_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d todo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

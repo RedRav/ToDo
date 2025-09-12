@@ -2,7 +2,6 @@
 {
     public enum RepeatType
     {
-        None,
         Daily,
         Weekly,
         Monthly,

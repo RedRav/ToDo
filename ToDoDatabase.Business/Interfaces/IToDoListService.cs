@@ -11,8 +11,8 @@ namespace ToDoDatabase.Business.Interfaces
     {
         Task<IEnumerable<ToDoListDto>> GetAllListsAsync(ToDoListPaginationDto paginationDto);
         Task<ToDoListDto?> GetListByIdAsync(Guid id);
-        Task<ToDoListDto> CreateListAsync(ToDoListCreateDto request);
-        Task<ToDoListDto> UpdateListAsync(Guid id, ToDoListCreateDto request);
+        Task<ToDoListDto?> CreateListAsync(ToDoListCreateDto request);
+        Task<ToDoListDto?> UpdateListAsync(Guid id, ToDoListCreateDto request);
         Task<bool> DeleteListAsync(Guid id);
         Task<bool> ChangeGroupAsync(Guid listId, Guid? groupId);
     }

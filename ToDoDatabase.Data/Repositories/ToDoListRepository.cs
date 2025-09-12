@@ -88,7 +88,7 @@ namespace ToDoDatabase.Data.Repositories
                                 AND is_deleted = false";
 
             using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QuerySingleAsync<ToDoList>(sql, new { Id = id });
+            return await connection.QueryFirstOrDefaultAsync<ToDoList>(sql, new { Id = id });
         }
 
         public async Task<ToDoList?> Update(Guid id, ToDoList entity)

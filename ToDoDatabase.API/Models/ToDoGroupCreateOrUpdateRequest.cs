@@ -1,6 +1,6 @@
 ﻿namespace ToDoDatabase.API.Models
 {
-    public class ToDoGroupCreateRequest
+    public class ToDoGroupCreateOrUpdateRequest
     {
         public string Title { get; set; }
     }

@@ -33,7 +33,7 @@ namespace ToDoDatabase.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(ToDoGroupCreateRequest request)
+        public async Task<IActionResult> Create(ToDoGroupCreateOrUpdateRequest request)
         {
             var groupCreateDto = request.Adapt<ToDoGroupCreateDto>();
             var created = await _groupService.CreateGroupAsync(groupCreateDto);
@@ -41,7 +41,7 @@ namespace ToDoDatabase.API.Controllers
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> Update([FromRoute] Guid id, ToDoGroupCreateRequest request)
+        public async Task<IActionResult> Update([FromRoute] Guid id, ToDoGroupCreateOrUpdateRequest request)
         {
             var groupCreateDto = request.Adapt<ToDoGroupCreateDto>();
             var updated = await _groupService.UpdateGroupAsync(id, groupCreateDto);

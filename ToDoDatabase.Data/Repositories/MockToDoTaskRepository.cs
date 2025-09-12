@@ -32,15 +32,13 @@ namespace ToDoDatabase.Data.Repositories
             throw new NotImplementedException();
         }
 
-        public Task<bool> ChangeRepeatance(Guid id, Repeatance repeat)
+        public Task<bool> ChangeRepeatance(Guid id, Repeatance? repeat)
         {
             throw new NotImplementedException();
         }
 
         public Task<ToDoTask?> Create(ToDoTask entity)
         {
-            if (entity == null) return null;
-
             _userTasks.Add(entity);
             return Task.FromResult<ToDoTask?>(entity);
         }
@@ -54,6 +52,11 @@ namespace ToDoDatabase.Data.Repositories
                 return true;
             }
             return false;
+        }
+
+        public Task<bool> Delete(Guid id)
+        {
+            throw new NotImplementedException();
         }
 
         public Task<IEnumerable<ToDoTask>> GetAll()
@@ -105,6 +108,11 @@ namespace ToDoDatabase.Data.Repositories
         }
 
         public Task<IEnumerable<ToDoTask>> GetPlanned()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> MarkAsCompletedWithRecurrenceAsync(Guid id)
         {
             throw new NotImplementedException();
         }
