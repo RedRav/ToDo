@@ -5,9 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Business.Interfaces;
-using ToDoDatabase.Business.Models;
+using ToDoDatabase.Business.Models.ToDoGroup;
 using ToDoDatabase.Data.Interfaces;
-using ToDoDatabase.Data.Models;
+using ToDoDatabase.Data.Models.ToDoGroup;
 
 namespace ToDoDatabase.Business.Services
 {

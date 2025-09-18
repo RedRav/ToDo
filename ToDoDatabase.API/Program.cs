@@ -37,6 +37,7 @@ builder.Services.AddFluentMigratorCore()
 
 SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
 SqlMapper.AddTypeHandler(new DayOfWeekListHandler());
+SqlMapper.AddTypeHandler(new CategoryTypeHandler());
 
 var app = builder.Build();
 

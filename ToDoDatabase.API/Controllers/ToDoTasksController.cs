@@ -1,11 +1,11 @@
 ﻿using Mapster;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using ToDoDatabase.API.Models;
 using ToDoDatabase.Business.Interfaces;
-using ToDoDatabase.Business.Models;
 using System.Linq;
 using ToDoDatabase.API.Extensions;
+using ToDoDatabase.API.Models.ToDoTask;
+using ToDoDatabase.Business.Models.ToDoTask;
 
 namespace ToDoDatabase.API.Controllers
 {
@@ -98,6 +98,20 @@ namespace ToDoDatabase.API.Controllers
         public async Task<IActionResult> ChangeRepeatance([FromRoute] Guid id, [FromBody] RepeatanceRequest? repeatanceRequest)
         {
             var success = await _toDoTaskService.ChangeRepeatanceAsync(id, repeatanceRequest.Adapt<RepeatanceDto>());
+            return this.ToActionResult(success);
+        }
+
+        [HttpPatch("{id}/changeNote")]
+        public async Task<IActionResult> ChangeNote([FromRoute] Guid id, [FromBody] string note)
+        {
+            var success = await _toDoTaskService.ChangeNoteAsync(id, note);
+            return this.ToActionResult(success);
+        }
+
+        [HttpPatch("{id}/changeCategories")]
+        public async Task<IActionResult> ChangeCategories([FromRoute] Guid id, [FromBody] List<CategoryType> categories)
+        {
+            var success = await _toDoTaskService.ChangeCategoriesAsync(id, categories.Adapt<List<CategoryTypeDto>>());
             return this.ToActionResult(success);
         }
     }

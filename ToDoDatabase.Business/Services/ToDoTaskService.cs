@@ -6,9 +6,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Business.Interfaces;
-using ToDoDatabase.Business.Models;
+using ToDoDatabase.Business.Models.ToDoTask;
 using ToDoDatabase.Data.Interfaces;
-using ToDoDatabase.Data.Models;
+using ToDoDatabase.Data.Models.ToDoTaskModel;
 
 
 namespace ToDoDatabase.Business.Services
@@ -88,6 +88,16 @@ namespace ToDoDatabase.Business.Services
         public Task<bool> ChangeRepeatanceAsync(Guid id, RepeatanceDto? dto)
         {
             return _repository.ChangeRepeatance(id, dto.Adapt<Repeatance>());
+        }
+
+        public Task<bool> ChangeNoteAsync(Guid id, string? note)
+        {
+            return _repository.ChangeNote(id, note);
+        }
+        
+        public Task<bool> ChangeCategoriesAsync(Guid id, List<CategoryTypeDto>? categories)
+        {
+            return _repository.ChangeCategories(id, categories?.Adapt<List<CategoryType>>());
         }
     }
 }

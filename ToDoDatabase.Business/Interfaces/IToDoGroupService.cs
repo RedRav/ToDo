@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using ToDoDatabase.Business.Models;
+using ToDoDatabase.Business.Models.ToDoGroup;
 
 namespace ToDoDatabase.Business.Interfaces
 {

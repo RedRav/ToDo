@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using ToDoDatabase.Data.Models;
+using ToDoDatabase.Data.Models.ToDoTaskModel;
 
 namespace ToDoDatabase.Data.Interfaces
 {
@@ -19,5 +19,7 @@ namespace ToDoDatabase.Data.Interfaces
         Task<bool> Delete(Guid id);
         Task<bool> ChangePlannedDate(Guid id, DateOnly? date);
         Task<bool> ChangeRepeatance(Guid id, Repeatance? repeat);
+        Task<bool> ChangeNote(Guid id, string? note);
+        Task<bool> ChangeCategories(Guid id, List<CategoryType>? categories);
     }
 }

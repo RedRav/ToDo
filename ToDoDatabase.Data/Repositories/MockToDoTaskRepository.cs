@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Data.Interfaces;
-using ToDoDatabase.Data.Models;
+using ToDoDatabase.Data.Models.ToDoTaskModel;
 
 namespace ToDoDatabase.Data.Repositories
 {
@@ -15,6 +15,16 @@ namespace ToDoDatabase.Data.Repositories
         public MockToDoTaskRepository()
         {
             _userTasks = new List<ToDoTask>();
+        }
+
+        public Task<bool> ChangeCategories(Guid id, List<CategoryType>? categories)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> ChangeNote(Guid id, string? note)
+        {
+            throw new NotImplementedException();
         }
 
         public Task<bool> ChangePlannedDate(Guid id, DateTime date)

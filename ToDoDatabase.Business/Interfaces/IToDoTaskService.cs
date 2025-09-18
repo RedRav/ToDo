@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using ToDoDatabase.Business.Models;
+using ToDoDatabase.Business.Models.ToDoTask;
 
 namespace ToDoDatabase.Business.Interfaces
 {
@@ -20,5 +20,7 @@ namespace ToDoDatabase.Business.Interfaces
         Task<bool> MarkToDoTaskAsUnimportantAsync(Guid id);
         Task<bool> ChangePlannedDateAsync(Guid id, DateOnly? date);
         Task<bool> ChangeRepeatanceAsync(Guid id, RepeatanceDto? dto);
+        Task<bool> ChangeNoteAsync(Guid id, string note);
+        Task<bool> ChangeCategoriesAsync(Guid id, List<CategoryTypeDto> categories);
     }
 }

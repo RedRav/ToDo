@@ -8,8 +8,8 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Data.Interfaces;
-using ToDoDatabase.Data.Models;
 using ToDoDatabase.Data.Extensions;
+using ToDoDatabase.Data.Models.ToDoTaskModel;
 
 namespace ToDoDatabase.Data.Repositories
 {
@@ -25,8 +25,8 @@ namespace ToDoDatabase.Data.Repositories
 
         public async Task<ToDoTask?> Create(ToDoTask entity)
         {
-            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days)
-                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @IsImportant, @PlannedDate, @ListId, @IsRepeating, @RepeatInterval, @RepeatType, @RepeatDays)
+            const string sql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days, note, categories)
+                                VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @IsImportant, @PlannedDate, @ListId, @IsRepeating, @RepeatInterval, @RepeatType, @RepeatDays, @Note, @Categories)
                                 RETURNING *";
 
             using var connection = new NpgsqlConnection(_connectionString);
@@ -89,7 +89,7 @@ namespace ToDoDatabase.Data.Repositories
             parameters.Add("Offset", (getTasks.Page - 1) * getTasks.PageSize);
 
             string sql = $@"
-                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, is_important, planned_date, list_id
+                SELECT id, title, description, is_completed, is_deleted, created_at, updated_at, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days, note, categories
                 FROM tasks
                 WHERE {whereClause}
                 {orderBy}
@@ -103,13 +103,14 @@ namespace ToDoDatabase.Data.Repositories
         public async Task<ToDoTask?> GetById(Guid id)
         {
             const string sql = @"
-                SELECT id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days
+                SELECT id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days, note, categories
                 FROM tasks
                 WHERE id = @Id 
                 AND is_deleted = false";
 
             using var connection = new NpgsqlConnection(_connectionString);
-            return await connection.QueryFirstOrDefaultAsync<ToDoTask>(sql, new { Id = id });
+            var r = await connection.QueryFirstOrDefaultAsync<ToDoTask>(sql, new { Id = id });
+            return r;
         }
 
         public async Task<ToDoTask?> Update(Guid id, ToDoTask entity)
@@ -179,8 +180,8 @@ namespace ToDoDatabase.Data.Repositories
 
                 if (toDoTask.IsRepeating)
                 {
-                    const string insertSql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days)
-                                               VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @IsImportant, @PlannedDate, @ListId, @IsRepeating, @RepeatInterval, @RepeatType, @RepeatDays)";
+                    const string insertSql = @"INSERT INTO tasks (id, title, description, is_completed, created_at, updated_at, is_deleted, is_important, planned_date, list_id, is_repeating, repeat_interval, repeat_type, repeat_days, note, categories)
+                                               VALUES (@Id, @Title, @Description, @IsCompleted, @CreatedAt, @UpdatedAt, @IsDeleted, @IsImportant, @PlannedDate, @ListId, @IsRepeating, @RepeatInterval, @RepeatType, @RepeatDays, @Note, @Categories)";
 
                     toDoTask.Id = Guid.NewGuid();
                     toDoTask.PlannedDate = toDoTask.GetNextPlannedDate();
@@ -238,7 +239,8 @@ namespace ToDoDatabase.Data.Repositories
                                 SET is_repeating = @IsRepeating,
                                     repeat_interval = @RepeatInterval,
                                     repeat_type = @RepeatType,
-                                    repeat_days = @RepeatDays
+                                    repeat_days = @RepeatDays,
+                                    updated_at = @UpdatedAt
                                 WHERE is_deleted = false
                                 AND id = @Id";
 
@@ -249,8 +251,35 @@ namespace ToDoDatabase.Data.Repositories
                 IsRepeating = isRepeating,
                 RepeatInterval = repeatance?.RepeatInterval,
                 RepeatType = repeatance?.RepeatType,
-                RepeatDays = repeatance?.RepeatDays
+                RepeatDays = repeatance?.RepeatDays,
+                UpdatedAt = DateTime.UtcNow
             });
+            return affected > 0;
+        }
+
+        public async Task<bool> ChangeNote(Guid id, string? note)
+        {
+            const string sql = @"UPDATE tasks
+                                SET note = @Note,
+                                    updated_at = @UpdatedAt
+                                WHERE is_deleted = false
+                                AND id = @Id";
+
+            using var connection = new NpgsqlConnection(_connectionString);
+            var affected = await connection.ExecuteAsync(sql, new { Id = id, Note = note, UpdatedAt = DateTime.UtcNow });
+            return affected > 0;
+        }
+
+        public async Task<bool> ChangeCategories(Guid id, List<CategoryType>? categories)
+        {
+            const string sql = @"UPDATE tasks
+                                SET categories = @Categories,
+                                    updated_at = @UpdatedAt
+                                    WHERE is_deleted = false
+                                    AND id = @Id";
+
+            using var connection = new NpgsqlConnection(_connectionString);
+            var affected = await connection.ExecuteAsync(sql, new { Id = id, Categories = categories, UpdatedAt = DateTime.UtcNow });
             return affected > 0;
         }
     }

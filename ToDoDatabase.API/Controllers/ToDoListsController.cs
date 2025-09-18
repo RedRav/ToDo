@@ -3,9 +3,9 @@ using Mapster;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
 using ToDoDatabase.API.Extensions;
-using ToDoDatabase.API.Models;
+using ToDoDatabase.API.Models.ToDoList;
 using ToDoDatabase.Business.Interfaces;
-using ToDoDatabase.Business.Models;
+using ToDoDatabase.Business.Models.ToDoList;
 
 namespace ToDoDatabase.API.Controllers
 {

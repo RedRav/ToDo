@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Data.Extensions;
-using ToDoDatabase.Data.Models;
+using ToDoDatabase.Data.Models.ToDoTask;
 using ToDoDatabase.Data.Repositories;
 
 namespace TestProject1
