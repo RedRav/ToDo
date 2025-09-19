@@ -1,8 +1,8 @@
 ﻿using ToDoDatabase.Data.Models;
 
-namespace ToDoDatabase.API.Models
+namespace ToDoDatabase.Business.Models.ToDoList
 {
-    public class ToDoListResponse
+    public class ToDoListDto
     {
         public Guid Id { get; set; }
         public string Title { get; set; }

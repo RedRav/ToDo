@@ -1,4 +1,4 @@
-﻿namespace ToDoDatabase.API.Models
+﻿namespace ToDoDatabase.API.Models.ToDoTask
 {
     public class ToDoTaskUpdateRequest
     {

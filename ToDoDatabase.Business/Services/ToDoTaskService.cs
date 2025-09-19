@@ -1,13 +1,15 @@
 ﻿using Mapster;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Business.Interfaces;
-using ToDoDatabase.Business.Models;
+using ToDoDatabase.Business.Models.ToDoTask;
 using ToDoDatabase.Data.Interfaces;
-using ToDoDatabase.Data.Models;
+using ToDoDatabase.Data.Models.ToDoTaskModel;
+
 
 namespace ToDoDatabase.Business.Services
 {
@@ -23,24 +25,23 @@ namespace ToDoDatabase.Business.Services
         public async Task<ToDoTaskDto?> CreateToDoTaskAsync(ToDoTaskCreateDto dto)
         {
             var entity = dto.Adapt<ToDoTask>();
-
+            if (entity.RepeatInterval != null)
+            {
+                entity.IsRepeating = true;
+            }
             var created = await _repository.Create(entity);
 
             return created.Adapt<ToDoTaskDto>();
         }
 
-        public async Task DeleteToDoTaskAsync(Guid id)
+        public Task<bool> DeleteToDoTaskAsync(Guid id)
         {
-            var toDoTask = await _repository.GetById(id);
-            if (toDoTask != null)
-            {
-                await _repository.Delete(toDoTask);
-            }
+            return _repository.Delete(id);
         }
 
-        public async Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync(GetTasksDto dto, int page, int pageSize)
+        public async Task<IEnumerable<ToDoTaskDto>> GetAllToDoTasksAsync(GetTasksDto dto)
         {
-            var toDoTasks = await _repository.GetAll(dto.Adapt<GetTasks>(), page, pageSize);
+            var toDoTasks = await _repository.GetAll(dto.Adapt<GetTasks>());
 
             return toDoTasks.Adapt<IEnumerable<ToDoTaskDto>>();
         }
@@ -48,47 +49,55 @@ namespace ToDoDatabase.Business.Services
         public async Task<ToDoTaskDto?> GetToDoTaskByIdAsync(Guid id)
         {
             var toDoTask = await _repository.GetById(id);
-            if (toDoTask != null)
-            {
-                return toDoTask.Adapt<ToDoTaskDto>();
-            }
-            return null;
-        }
-
-        public async Task MarkToDoTaskAsCompletedAsync(Guid id)
-        {
-            await _repository.UpdateCompletionStatus(id, true);
-        }
-
-        public async Task MarkToDoTaskAsIncompleteAsync(Guid id)
-        {
-            await _repository.UpdateCompletionStatus(id, false);
-        }
-
-        public async Task MarkToDoTaskAsImportantAsync(Guid id)
-        {
-            await _repository.UpdateImportanceStatus(id, true);
-        }
-
-        public async Task MarkToDoTaskAsUnimportantAsync(Guid id)
-        {
-            await _repository.UpdateImportanceStatus(id, false);
+            return toDoTask?.Adapt<ToDoTaskDto>();
         }
 
         public async Task<ToDoTaskDto?> UpdateAsync(Guid id, ToDoTaskCreateDto dto)
         {
-            var updated = dto.Adapt<ToDoTask>();
-            var updatedTask = await _repository.Update(id, updated);
-            if (updatedTask != null)
-            {
-                return updatedTask.Adapt<ToDoTaskDto>();
-            }
-            return null;
+            var toDoTask = dto.Adapt<ToDoTask>();
+            var updatedTask = await _repository.Update(id, toDoTask);
+
+            return updatedTask?.Adapt<ToDoTaskDto>();
         }
 
-        public async Task ChangePlannedDateAsync(Guid id, DateOnly date)
+        public async Task<bool> MarkToDoTaskAsCompletedAsync(Guid id)
         {
-            await _repository.ChangePlannedDate(id, date);
+            return await _repository.MarkAsCompletedWithRecurrenceAsync(id);
+        }
+
+        public Task<bool> MarkToDoTaskAsIncompleteAsync(Guid id)
+        {
+            return _repository.UpdateCompletionStatus(id, false);
+        }
+
+        public Task<bool> MarkToDoTaskAsImportantAsync(Guid id)
+        {
+            return _repository.UpdateImportanceStatus(id, true);
+        }
+
+        public Task<bool> MarkToDoTaskAsUnimportantAsync(Guid id)
+        {
+            return _repository.UpdateImportanceStatus(id, false);
+        }
+
+        public Task<bool> ChangePlannedDateAsync(Guid id, DateOnly? date)
+        {
+            return _repository.ChangePlannedDate(id, date);
+        }
+
+        public Task<bool> ChangeRepeatanceAsync(Guid id, RepeatanceDto? dto)
+        {
+            return _repository.ChangeRepeatance(id, dto.Adapt<Repeatance>());
+        }
+
+        public Task<bool> ChangeNoteAsync(Guid id, string? note)
+        {
+            return _repository.ChangeNote(id, note);
+        }
+        
+        public Task<bool> ChangeCategoriesAsync(Guid id, List<CategoryTypeDto>? categories)
+        {
+            return _repository.ChangeCategories(id, categories?.Adapt<List<CategoryType>>());
         }
     }
 }

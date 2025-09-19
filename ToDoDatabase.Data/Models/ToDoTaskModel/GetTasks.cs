@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ToDoDatabase.Data.Models
+namespace ToDoDatabase.Data.Models.ToDoTaskModel
 {
     public class GetTasks
     {
@@ -12,6 +12,8 @@ namespace ToDoDatabase.Data.Models
         public bool? IsImportant { get; set; }
         public DateOnly? PlannedDate { get; set; }
         public bool? WithPlannedDates { get; set; }
+        public int Page {  get; set; }
+        public int PageSize { get; set; }
 
     }
 }

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ToDoDatabase.Business.Models
+namespace ToDoDatabase.Business.Models.ToDoGroup
 {
-    public class ToDoListCreateDto
+    public class ToDoGroupCreateDto
     {
         public string Title { get; set; }
     }

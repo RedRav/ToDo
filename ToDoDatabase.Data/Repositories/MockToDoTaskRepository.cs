@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Data.Interfaces;
-using ToDoDatabase.Data.Models;
+using ToDoDatabase.Data.Models.ToDoTaskModel;
 
 namespace ToDoDatabase.Data.Repositories
 {
@@ -17,6 +17,16 @@ namespace ToDoDatabase.Data.Repositories
             _userTasks = new List<ToDoTask>();
         }
 
+        public Task<bool> ChangeCategories(Guid id, List<CategoryType>? categories)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> ChangeNote(Guid id, string? note)
+        {
+            throw new NotImplementedException();
+        }
+
         public Task<bool> ChangePlannedDate(Guid id, DateTime date)
         {
             throw new NotImplementedException();
@@ -27,10 +37,18 @@ namespace ToDoDatabase.Data.Repositories
             throw new NotImplementedException();
         }
 
+        public Task<bool> ChangePlannedDate(Guid id, DateOnly? date)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> ChangeRepeatance(Guid id, Repeatance? repeat)
+        {
+            throw new NotImplementedException();
+        }
+
         public Task<ToDoTask?> Create(ToDoTask entity)
         {
-            if (entity == null) return null;
-
             _userTasks.Add(entity);
             return Task.FromResult<ToDoTask?>(entity);
         }
@@ -44,6 +62,11 @@ namespace ToDoDatabase.Data.Repositories
                 return true;
             }
             return false;
+        }
+
+        public Task<bool> Delete(Guid id)
+        {
+            throw new NotImplementedException();
         }
 
         public Task<IEnumerable<ToDoTask>> GetAll()
@@ -95,6 +118,11 @@ namespace ToDoDatabase.Data.Repositories
         }
 
         public Task<IEnumerable<ToDoTask>> GetPlanned()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> MarkAsCompletedWithRecurrenceAsync(Guid id)
         {
             throw new NotImplementedException();
         }

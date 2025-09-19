@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ToDoDatabase.Data.Models
+namespace ToDoDatabase.Data.Models.ToDoList
 {
     public class ToDoList
     {
@@ -13,5 +13,6 @@ namespace ToDoDatabase.Data.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         public bool IsDeleted { get; set; }
+        public Guid? GroupId { get; set; }
     }
 }

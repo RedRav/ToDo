@@ -5,24 +5,26 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoDatabase.Business.Interfaces;
-using ToDoDatabase.Business.Models;
+using ToDoDatabase.Business.Models.ToDoList;
 using ToDoDatabase.Data.Interfaces;
-using ToDoDatabase.Data.Models;
+using ToDoDatabase.Data.Models.ToDoList;
 
 namespace ToDoDatabase.Business.Services
 {
     public class ToDoListService : IToDoListService
     {
         private readonly IToDoListRepository _repository;
+        private readonly IToDoGroupRepository _groupRepository;
 
-        public ToDoListService(IToDoListRepository repository)
+        public ToDoListService(IToDoListRepository repository, IToDoGroupRepository groupRepository)
         {
             _repository = repository;
+            _groupRepository = groupRepository;
         }
 
-        public async Task<IEnumerable<ToDoListDto>> GetAllListsAsync(int page, int pageSize)
+        public async Task<IEnumerable<ToDoListDto>> GetAllListsAsync(ToDoListPaginationDto paginationDto)
         {
-            var lists = await _repository.GetAll(page, pageSize);
+            var lists = await _repository.GetAll(paginationDto.Adapt<ToDoListPagination>());
 
             return lists.Adapt<IEnumerable<ToDoListDto>>();
         }
@@ -30,39 +32,36 @@ namespace ToDoDatabase.Business.Services
         public async Task<ToDoListDto?> GetListByIdAsync(Guid id)
         {
             var list = await _repository.GetById(id);
-            if (list == null) return null;
 
-            return list.Adapt<ToDoListDto>();
+            return list?.Adapt<ToDoListDto>();
         }
 
-        public async Task<ToDoListDto> CreateListAsync(ToDoListCreateDto request)
+        public async Task<ToDoListDto?> CreateListAsync(ToDoListCreateDto request)
         {
             var entity = request.Adapt<ToDoList>();
-
             var created = await _repository.Create(entity);
-            if (created == null) return null;
 
-            return created.Adapt<ToDoListDto>();
+            return created?.Adapt<ToDoListDto>();
         }
 
-        public async Task<ToDoListDto> UpdateListAsync(Guid id, ToDoListCreateDto request)
+        public async Task<ToDoListDto?> UpdateListAsync(Guid id, ToDoListCreateDto request)
         {
             var entity = request.Adapt<ToDoList>();
-
             var updated = await _repository.Update(id, entity);
-            if (updated == null) return null;
 
-            return updated.Adapt<ToDoListDto>();
+            return updated?.Adapt<ToDoListDto>();
         }
 
-        public async Task<bool> DeleteListAsync(Guid id)
+        public Task<bool> DeleteListAsync(Guid id)
         {
-            var list = await _repository.GetById(id);
-            if (list != null)
-            {
-                return await _repository.Delete(id);
-            }
-            return false;
+            return _repository.Delete(id);
+        }
+
+        public async Task<bool> ChangeGroupAsync(Guid listId, Guid? groupId)
+        {
+            var success = await _repository.ChangeGroup(listId, groupId);
+
+            return success;
         }
     }
 }

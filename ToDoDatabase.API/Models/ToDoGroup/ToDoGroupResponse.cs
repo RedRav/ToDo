@@ -1,8 +1,6 @@
-﻿using ToDoDatabase.Data.Models;
-
-namespace ToDoDatabase.Business.Models
+﻿namespace ToDoDatabase.API.Models.ToDoGroup
 {
-    public class ToDoListDto
+    public class ToDoGroupResponse
     {
         public Guid Id { get; set; }
         public string Title { get; set; }

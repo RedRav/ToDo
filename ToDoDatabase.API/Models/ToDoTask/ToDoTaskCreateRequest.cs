@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ToDoDatabase.API.Models
+namespace ToDoDatabase.API.Models.ToDoTask
 {
     public class ToDoTaskCreateRequest
     {
@@ -13,5 +13,9 @@ namespace ToDoDatabase.API.Models
         public string? Description { get; set; }
         public Guid? ListId { get; set; }
         public DateOnly? PlannedDate { get; set; }
+
+        public int? RepeatInterval { get; set; }
+        public RepeatType? RepeatType { get; set; }
+        public List<DayOfWeek>? RepeatDays { get; set; }
     }
 }

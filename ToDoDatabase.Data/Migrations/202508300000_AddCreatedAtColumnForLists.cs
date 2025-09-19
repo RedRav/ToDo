@@ -8,8 +8,8 @@ using static Npgsql.Replication.PgOutput.Messages.RelationMessage;
 
 namespace ToDoDatabase.Data.Migrations
 {
-    [Migration(300820250000)]
-    public class _300820250000_AddCreatedAtColumnForLists : Migration
+    [Migration(202508300000)]
+    public class _202508300000_AddCreatedAtColumnForLists : Migration
     {
         public override void Up()
         {

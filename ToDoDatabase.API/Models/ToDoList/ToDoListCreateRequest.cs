@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ToDoDatabase.API.Models
+namespace ToDoDatabase.API.Models.ToDoList
 {
     public class ToDoListCreateRequest
     {
